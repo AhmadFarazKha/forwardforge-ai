@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/ios": "^6.0.0"
+  },
+  "description": "Capacitor wrapper for ForwardForge AI by Ahmad Faraz Khan — Android APK/AAB, free toolchain",
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  },
+  "name": "forwardforge-mobile",
+  "private": true,
+  "scripts": {
+    "android": "npx cap open android",
+    "ios": "npx cap open ios",
+    "sync": "npx cap sync"
+  },
+  "version": "1.7.0"
+}
