@@ -1,0 +1,4 @@
+Build a clinic appointment reminder tool
+Build a school fee tracker app
+Analyse patient visit data and report
+Create a pharmacy stock website
