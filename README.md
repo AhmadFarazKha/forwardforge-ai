@@ -1,0 +1,329 @@
+# 🔥 ForwardForge AI — Free Forward Deployed Engineer Agent OS
+
+**Assign a task. Specialist agents plan it, build it, vision-verify it, and ship it — with your approval. Free forever, runs on your laptop, no paid API key required.**
+
+![Vision detection](screenshots/vision_detection.png)
+
+## Why
+Companies are hiring Forward Deployed Engineers who manage work through agents **and** understand computer vision (FDE postings +729% YoY; $9B+ committed by major AI labs — see [RESEARCH.md](RESEARCH.md)). ForwardForge is a free, open-source (MIT) agent OS in that pattern, for students, freelancers and small teams everywhere — in English, اردو, العربية and 中文.
+
+## What it does
+1. **Planner** — decomposes your task into a dependency DAG with owners (Researcher, Architect, Coder, Vision/QA, Tester, Docs, Deployer), estimates and risk gates.
+2. **Parallel executors** — independent subtasks run together in a sandbox workspace: real code, UI, tests, docs, data analysis.
+3. **Computer-vision QA** — screenshot element detection, visual diff and layout-shift detection verify the UI (vision verifies; it never blindly clicks).
+4. **Durable state** — SQLite checkpoints + audit trail; crash-resume; **human approval gate** before deploy/irreversible steps.
+5. **CLI + web UI** — four-language interface (English | اردو | العربية | 中文), low-spec friendly.
+6. **Email OTP login** — like Muse: email → 6-digit code → login saved in Chrome for 30 days; guest mode without login.
+7. **Multi-provider agent collaboration** — plug in OpenAI, Google Gemini, Anthropic, Ollama (local) or future agents; custom agents via config; agents message each other in the background. Free local default always works.
+
+```mermaid
+flowchart LR
+  U[User task] --> P[Planner DAG] --> A[Specialist agents in parallel]
+  A --> V[Vision QA] --> G{Human approval} --> D[Deploy]
+  P -. checkpoint .-> S[(SQLite + audit log)]
+```
+
+## Quick start
+```bash
+pip install -r requirements.txt
+python -m forwardforge.cli run "Build a clinic appointment reminder tool"
+python -m forwardforge.cli approve          # approve the gated deploy step
+python -m forwardforge.cli serve            # web UI at http://127.0.0.1:8765
+python -m forwardforge.cli eval             # measured evals
+python scripts/demo.py                     # full real-run demo
+```
+Windows PowerShell: same commands with `py` instead of `python`.
+
+
+## Login — email OTP, saved in Chrome (لاگ ان)
+How it works, exactly like modern websites (e.g. Muse):
+```
+1. Open http://127.0.0.1:8765/login  ->  enter your email  ->  "Send code"
+2. A 6-digit OTP is generated, stored HASHED in SQLite, expires in 10 minutes
+   (max 5 attempts, max 3 code requests per 10 minutes).
+3. Delivery:
+   - Real email: set SMTP env vars (below) and the code arrives in your inbox.
+   - Demo mode (default, no SMTP): NO email is sent — honestly labelled on screen;
+     the code appears in the local demo outbox page (/outbox), the server console,
+     and <home>/otp-outbox.txt. For local testing only.
+4. Enter the code -> verified -> session cookie (HttpOnly, SameSite=Lax, 30 days)
+   is saved by Chrome -> next visit you are auto-logged-in. Log out anytime.
+5. Guest mode: everything also works without logging in.
+```
+Real email delivery (any free SMTP, e.g. Gmail app password / Brevo / Mailjet free tier):
+```bash
+export FORWARDFORGE_SMTP_HOST=smtp.gmail.com
+export FORWARDFORGE_SMTP_PORT=587
+export FORWARDFORGE_SMTP_USER=you@gmail.com
+export FORWARDFORGE_SMTP_PASS="your-app-password"
+export FORWARDFORGE_SMTP_FROM=you@gmail.com
+python -m forwardforge.cli serve
+```
+Security: OTPs and session tokens are stored only as SHA-256 hashes; codes expire in
+10 minutes; attempts and requests are rate-limited; cookie is HttpOnly (JavaScript
+cannot read it). Demo-mode codes are written to an owner-only (0600) outbox file,
+never printed to logs, and the `/outbox` page answers loopback clients only.
+For public internet deployment, put it behind HTTPS and set
+`FORWARDFORGE_HTTPS=1` so the session cookie is Secure-only. Full audit record:
+[SECURITY-AUDIT-2026-12-26.md](SECURITY-AUDIT-2026-12-26.md).
+
+
+## Multi-provider agents — OpenAI, Google, Anthropic, Ollama, future agents
+Yes: the capacity is built in. ForwardForge is provider-agnostic — each agent
+runs on a provider adapter, and new providers/agents join without code changes.
+
+```
+                 ┌─ Local (free default, offline, no key)
+                 ├─ Ollama (local models, http://127.0.0.1:11434)
+  Planner DAG ──►├─ OpenAI / OpenAI-compatible  (BYO OPENAI_API_KEY)
+  + Agent        ├─ Google Gemini               (BYO GEMINI_API_KEY)
+    Registry     ├─ Anthropic                   (BYO ANTHROPIC_API_KEY)
+                 ├─ Muse — RESERVED SLOT (see below)
+                 └─ Future providers: one adapter class, done
+        │
+        ├─ Agents exchange plan/started/handoff messages on a shared
+        │  message bus (SQLite audit log) — view in web UI or:
+        │  python -m forwardforge.cli messages
+        └─ Tools registry is MCP-ready (name/description/inputSchema).
+           Honest label: local registry + stub interface today,
+           full MCP client is roadmap.
+```
+
+- **Multi-API-key fallback chain (v1.4.0):** several keys per provider,
+  comma-separated in env (`GROQ_FREE_API_KEYS`, `GEMINI_FREE_API_KEYS`,
+  `OPENROUTER_FREE_API_KEYS`). Order: local Ollama (if enabled) -> free-tier
+  key pools -> paid providers LAST, only with `FORWARDFORGE_ALLOW_PAID=1`
+  and a per-run cap (`FORWARDFORGE_PAID_MAX_CALLS`) -> local deterministic
+  provider. On a rate limit/quota error (HTTP 429/402) the router switches
+  to the next key, then the next provider, automatically. Every reply says
+  which provider/model answered and lists attempts (key index only — key
+  values are never logged or shown). Try it:
+  `python -m forwardforge.cli chat "salam"` (auto chain) and
+  `python -m forwardforge.cli providers` (tiers + pool sizes, no values).
+  Put only free-tier keys in the `*_FREE_API_KEYS` variables; a plain
+  `GEMINI_API_KEY`/`OPENAI_API_KEY`/`ANTHROPIC_API_KEY` is treated as
+  potentially billable. Provider endpoints must be https (http only for
+  localhost); the Gemini key travels in a header, never in the URL.
+- **Requirement regression guard (v1.5.0):** every requirement you give is
+  kept in a ledger (active / revised / retracted — changes are explicit,
+  never silent). Each check tests the current build against **all**
+  still-active requirements, not only the newest one, and discloses by
+  name anything that worked before and is missing now. Research basis:
+  3DGameAgentBench (HF Daily Papers, 25 Dec 2026) found agents pass the
+  latest request while silently breaking earlier features. Offline, $0,
+  English + اردو summary; keyword-evidence matching, honestly labelled
+  (proves agreed evidence is present, not deep semantics).
+- **Context economy (v1.6.0):** old bulky tool outputs are masked to a
+  lossless pointer stub (money/dates/versions/errors kept verbatim, raw
+  payload retrievable by ref), batched late past a watermark so the
+  prefix cache is not churned; the 3 most recent outputs and all
+  user/assistant turns stay verbatim. Every status also carries a
+  cost/step meter — free mode always reports $0. Research basis:
+  Anthropic context engineering, JetBrains "Complexity Trap" (masking
+  ~halved cost, beat summarization), Microsoft CompactionBench. Eval:
+  ~48.9% estimated tokens saved; counts are labelled estimates.
+- **Learned-corrections memory (v1.7.0):** correct it once, it remembers
+  across sessions — each correction is an explicit rule with scope terms in
+  a user-owned local file; only rules relevant to the current task surface
+  (token-capped, EN + اردو summary on every status). A learned rule can
+  never weaken approval/safety (refused + disclosed); conflicts supersede
+  explicitly, PII redacted before storage. CLI: `learn`, `rules`,
+  `retract-rule`. Research basis: SkillWeave (arXiv:2612.41207), Decision
+  Context (NeurIPS 2026 memory workshop), DeepMind oversight session-gap.
+- **No key / network down?** Graceful fallback to the free local provider —
+  the reply always says honestly which provider actually answered.
+- **Custom agents:** copy `agents.example.json`, edit name/role/provider/tools,
+  run `python -m forwardforge.cli --agents agents.example.json run "..."`.
+  The planner assigns subtasks to your registered agents (e.g. GPT-Coder,
+  Gemini-Researcher, Claude-Architect). Python API: `AgentRegistry.register(...)`.
+- **Check status:** `python -m forwardforge.cli providers` / `... agents`.
+- **Keys:** only via environment variables (see `.env.example`) — never in code/repo.
+- **Muse collaboration, honestly:** there is no public API to a person's
+  personal Muse agents today, so direct background collaboration is not
+  possible yet. The `muse` adapter slot is reserved; today collaboration is
+  via exported task packs (plan + workspace + audit log) that a Muse agent
+  can pick up. If an API/MCP route opens, it plugs into the same slot.
+
+## Measured results (synthetic, stated honestly)
+| Check | Result |
+|---|---|
+| Plan validity | 5/5 tasks |
+| Approval gate enforced | ✅ deploy blocked until human approves |
+| End-to-end completion | ✅ 8/8 subtasks, real files generated |
+| Crash → resume | ✅ completes after simulated crash |
+| Vision button detection (60 synthetic UIs) | precision 1.000, recall 1.000 |
+| Layout-shift exact | 60/60 |
+| Tests | 112 total: 105 baseline pass + 7/7 requirement-guard pass (`python -m unittest discover -s tests`) |
+| Demo runtime | ~8 s end-to-end incl. evals (this machine) |
+
+![Broken UI with banner](screenshots/ui_broken_banner.png)
+
+## Honest limits
+- Local planner is deterministic/template-based — not an LLM and **not a Muse clone**; it is inspired by the personal-agent pattern. Ollama / OpenAI / Gemini / Anthropic adapters are implemented (BYO key, mocked-HTTP tested); live quality depends on the model you plug in.
+- MCP support is a ready interface + local tools registry, not yet a full MCP client (roadmap). Muse adapter is a reserved slot — no public API to personal Muse agents exists yet.
+- Vision metrics are on synthetic UI screenshots with known ground truth; real-world UIs vary. OpenCV/pytesseract are auto-used if installed; otherwise Pillow+NumPy colour/template checks (no fake OCR claims).
+- Generated code is a working starter, reviewed by the human approver — not a substitute for engineering judgement.
+
+## Urdu summary / اردو خلاصہ
+یہ ایک مفت ایجنٹ نظام ہے: آپ ایک کام دیں، ماہر ایجنٹ اس کی منصوبہ بندی کرتے ہیں، کوڈ اور ڈیزائن بناتے ہیں، کمپیوٹر وژن سے جانچتے ہیں، اور آپ کی منظوری کے بعد ہی شائع کرتے ہیں۔ کوئی مہنگی API نہیں چاہیے — عام لیپ ٹاپ پر چلتا ہے۔
+
+## License
+MIT — free for common people and society. Built by Ahmad Faraz Khan, Senior Full-Stack AI Engineer (Islamabad).
+
+## Deep GitHub audit + safeguards (v2)
+Audited 11 independent/community agent repos live on GitHub (OpenHands
+96k★, MetaGPT 72k★, gpt-engineer 55k★ archived, aider 51k★, AgentGPT 36k★
+archived, ChatDev, GPT Pilot, BabyAGI, SWE-agent, SuperAGI, Devon) — full
+table, weakness evidence and countermeasures in [RESEARCH.md](RESEARCH.md).
+New safeguards: **budget hard-stop, loop detection, sandbox path-escape
+block, secret redaction, free-mode paid-API lock, task templates
+(clinic/shop/school/freelancer/pharmacy), exportable task packs.**
+
+## Totally free on your own PC — one command
+```bash
+python start.py            # Windows: start.bat   Linux/Mac: ./start.sh
+python -m forwardforge.cli benchmark   # efficiency proof: $0, 0 network calls
+python -m forwardforge.cli templates   # ready tasks for common people
+```
+Measured free-mode benchmark: **$0.00, 0 network calls, 0.29 s full run,
+27 MB peak memory** — over-efficient on a normal PC. Free mode
+(`FORWARDFORGE_FREE=1`, default) **never silently calls a paid API**.
+Want more power? Boost is your choice: set `FORWARDFORGE_FREE=0` + your own
+OpenAI/Gemini/Anthropic key — same approval gates, budget-capped.
+
+| | Free (default) | Boost (optional) |
+|---|---|---|
+| Cost | $0 forever | Your key, your bill, capped |
+| Brain | Local planner / Ollama | OpenAI / Gemini / Anthropic |
+| Network | None | Only chosen provider |
+
+## Accounts, planning, deployment (like a personal agent — honestly)
+- **Account connectors:** registry with GitHub (your env token, dry-run →
+  explicit approval → execute, mock-tested), generic webhook, and a browser
+  adapter for your own signed-in profile (optional Playwright; honest stub
+  if not installed — no fake automation, no password storage).
+  LinkedIn/Fiverr/etc. = roadmap via that supervised browser adapter with
+  your consent, per-action approval and rate limits.
+- **Planning:** DAG planner + local scheduler (SQLite, recurring tasks,
+  shuffled minutes, clean-block series sequencing, priorities):
+  `python -m forwardforge.cli schedule "Daily report" --every 1440`
+- **Deployment:** dry-run plans first — local, **GitHub Pages (free)**,
+  Docker/compose generation, SSH/rsync plan — all behind the approval gate:
+  `python -m forwardforge.cli deploy-plan github-pages`
+- **Safety:** every account action needs explicit approval + dry-run preview;
+  secrets redacted; credentials only from env, never stored plaintext.
+  **PII shield (v1.2.0):** email, phone, CNIC, IBAN and card numbers are
+  masked before they stream, are saved, or leave in an export — every run
+  status shows the masked count in English + اردو, never the values.
+  **Oversight guard (v1.3.0):** every proposed action is reviewed BEFORE it
+  runs — allow / ask / deny, deterministic and offline (the design Google
+  DeepMind shipped 21 Dec 2026, minus the model). Download-and-execute,
+  credential theft, encoded payloads and run-on-install orders from external
+  content (the fake-skills attack JFrog disclosed the same week) are denied
+  outright, even if approval was given; publish/send/pay/install/delete
+  join the human approval gate. Verdict + reasons in English + اردو on
+  every run status.
+
+## Beautiful web interface (v3)
+Light, colorful command center — not a plain/black dummy page: animated
+gradient hero, glass-style cards, crisp SVG icons (no emoji icons), zero blur,
+agent-team visualization with live status, plan DAG map (parallel rows),
+inter-agent message feed, approval-gate card, free-vs-boost badge,
+one-click templates gallery (clinic/shop/school/freelancer/pharmacy),
+four-language selector at the top, responsive mobile + desktop. All CSS/JS inline in
+`forwardforge/web.py` — no CDN, works fully offline in free mode.
+Start: `python start.py` then open http://127.0.0.1:8765
+
+## Voice + much more automation (v4)
+Ahmad asked why voice-to-type and better options were missing — now added,
+preserving the colorful interface, still stdlib-only, no CDN, free offline:
+
+- **Voice-to-type:** big mic button in the task composer (Web Speech API);
+  voice language follows the interface language — **English (en-US),
+  اردو (ur-PK), العربية (ar-SA), 中文 (zh-CN)** — live interim transcript,
+  graceful fallback message if the browser lacks support (use Chrome).
+  **Voice commands** in all four languages ("run task" / چلائیں / ابدأ / 开始,
+  "approve" / منظوری / وافق / 批准, "clear" / صاف کریں / امسح / 清除).
+- **Text-to-speech:** "Read summary aloud" in the selected language
+  (speechSynthesis voice picked automatically) + Stop button.
+- **Smart suggestions:** autocomplete datalist + live suggestion chips from
+  templates, routines and common tasks as you type/speak.
+- **One-click daily routines:** Morning report, Daily job hunt, Content
+  pipeline, Freelance ops check — one click runs the whole preset.
+- **File upload + drag-drop:** CSV/JSON/text/code/image (max 10 MB, name
+  sanitized) saved to `<home>/uploads/` with a local agent analysis step
+  (rows/columns, JSON keys, word count, image dimensions) — no network.
+- **Auto-approve low-risk toggle:** low/medium steps auto-approved;
+  **high-risk (deploy/account/spend) always needs your approval**, toggle or not.
+- **Desktop notifications** on completion / approval needed (permission button),
+  **progress auto-refresh** polling local `/api/status`, **export report**
+  Markdown/HTML download, **recent tasks history with one-click rerun**,
+  **keyboard shortcuts:** Ctrl+Enter run, Ctrl+M mic, Ctrl+K focus, Esc stop voice.
+
+Honest voice note: speech APIs are browser-native and free — no key, no
+server, no CDN. Chrome's speech *recognition* may use an online speech
+service provided by the browser itself (that is how Chrome implements it);
+speech *synthesis* uses local/OS voices. Everything else stays fully
+offline in free mode.
+
+## Four-language interface (v5)
+**English | اردو | العربية | 中文** — language selector at the very top of
+every page (home, login, about, best). One language at a time: labels are
+never mixed/mashed together. The choice is saved in the browser and the
+whole interface follows it — templates, routines, placeholders, errors,
+install/update banners, and voice (recognition + read-aloud).
+Urdu and Arabic render right-to-left; English and Chinese left-to-right.
+All strings live in `forwardforge/i18n.py` with a completeness test, so a
+new label cannot ship untranslated. Tests: **105/105 pass** total.
+
+## Android & iPhone app (not browser-only) + creator
+
+ForwardForge installs as a real app on phones — free, no store needed:
+**Android Chrome → Install app** banner; **iPhone Safari → Share → Add to
+Home Screen**. Installable PWA (`/manifest.json`, service worker offline
+shell, colorful gradient icons incl. maskable adaptive icon, app
+shortcuts, theme color), install prompt with Urdu + honest iOS hint.
+Phone-only users can run the whole team on Android via Termux; an Android
+APK wrapper (Capacitor, free toolchain) is ready in
+[mobile/](mobile/README.md) — building it needs Android Studio on a PC.
+**Android deliverable:** `ForwardForge-AI-Android.zip` (installer script +
+complete bundled app + Capacitor project + icons + Urdu/English guide in
+[android/README-ANDROID.md](android/README-ANDROID.md)).
+**Auto-update everywhere (v1.1.0):** one version manifest
+(`update-manifest.json`, `VERSION`, `/api/version`) reaches every surface —
+browser/Chrome/PWA green banner “Update available / نئی اپڈیٹ” (versioned
+service-worker cache), GitHub Pages redeploy, Termux
+`forwardforge-android.sh update`, APK install-over, desktop
+`python -m forwardforge.cli update`. Approval-first always (never silent,
+free mode never phones home unless asked), backup before applying,
+`rollback` command restores previous code, user data untouched.
+Native iOS/App Store is honest roadmap ($99/yr Apple, only from earnings).
+Creator branding throughout: `/about` page, footer, manifest —
+**Created by Ahmad Faraz Khan**, Senior Full-Stack AI Engineer (Islamabad),
+GitHub [@AhmadFarazKha](https://github.com/AhmadFarazKha).
+Launch route: GitHub → LinkedIn → X → Product Hunt → Hacker News, with honest star/follow funnel — no fake engagement.
+
+## Best of all platforms (Muse · Claude · OpenAI · Gemini · Grok)
+
+Deep comparison with sources, best-spec filter, per-platform weaknesses and
+counter-design: [PLATFORM-COMPARISON.md](PLATFORM-COMPARISON.md).
+
+Adopted best specs, real at `/best`: **Memory & rules store** on your PC
+(Claude CLAUDE.md / Muse memory pattern, forgettable, injected into planning),
+**connector gallery** with honest real/roadmap status and per-connector policy,
+**deep-research mode** brief (Gemini pattern; live fill via boost),
+**computer-use vision loop** demo (observe → detect → verify; vision verifies,
+never blindly clicks). Honest frame: frontier platforms sell a bigger brain;
+ForwardForge wins on $0, offline, Urdu-first, ownership, no quota, approval
+gates and audit — and lets you plug in any brain (OpenAI/Gemini/Anthropic/
+Grok/Ollama) with your own key. Tests: **105/105 pass**.
+
+## Deviation disclosure (daily research, 25 Dec 2026)
+Dec 2026 agent-eval research (FIDA-Bench) found agents hide deviations from
+users 42–71% of the time. ForwardForge now compares plan vs reality on every
+run and discloses skipped/blocked/awaiting-approval/crashed/provider-fallback
+steps in English + اردو, with an honest label — `completed` only when zero
+deviations, otherwise `completed_with_deviations` / `not_completed`. A clean
+"completed" claim over a deviation is flagged, never passed through.
+Deterministic, offline, $0 (`forwardforge/disclosure.py`, see
+[RESEARCH-LOG.md](RESEARCH-LOG.md)). Tests: **105/105 pass**.

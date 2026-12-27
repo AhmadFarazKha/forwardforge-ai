@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.forwardforge/
+outputs/demo-home/
+# secrets / user data — never commit
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite*
+otp-outbox.txt
+*.key
+*.pem
+uploads/

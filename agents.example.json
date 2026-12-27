@@ -1,0 +1,12 @@
+{
+  "agents": [
+    {"name": "GPT-Coder", "role": "Coder", "provider": "openai", "model": "gpt-4o-mini",
+     "tools": ["filesystem", "terminal"], "capabilities": ["code", "chat"]},
+    {"name": "Gemini-Researcher", "role": "Researcher", "provider": "gemini",
+     "tools": ["web_search"], "capabilities": ["chat", "research", "vision"]},
+    {"name": "Claude-Architect", "role": "Architect", "provider": "anthropic",
+     "tools": ["diagram"], "capabilities": ["plan", "chat"]},
+    {"name": "Local-Vision", "role": "Vision/QA", "provider": "ollama",
+     "tools": ["screenshot", "vision_diff"], "capabilities": ["vision", "test"]}
+  ]
+}
