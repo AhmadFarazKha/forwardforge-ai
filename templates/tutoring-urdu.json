@@ -1,0 +1,23 @@
+{
+  "name": "tutoring-urdu",
+  "service": "Personalized Urdu tutoring",
+  "frequency": "on demand",
+  "agents": [
+    "Writer",
+    "Docs"
+  ],
+  "steps": [
+    "Screen/code English, narration easiest Urdu",
+    "Real-life example first, code line by line",
+    "Exercise solving + screenshot debugging",
+    "Cheat sheet consolidation",
+    "Video only when asked"
+  ],
+  "caps": {},
+  "approval_gates": [
+    "never Devanagari"
+  ],
+  "connector_needed": "none (Ollama optional)",
+  "free": "structured lessons",
+  "boost": "teaching quality"
+}

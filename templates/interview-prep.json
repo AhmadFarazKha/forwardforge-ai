@@ -1,0 +1,25 @@
+{
+  "name": "interview-prep",
+  "service": "Interview preparation",
+  "frequency": "per interview",
+  "agents": [
+    "Researcher",
+    "Writer",
+    "Docs"
+  ],
+  "steps": [
+    "Verify role/time/interviewer from email",
+    "50 prioritized Q&A in easy Urdu",
+    "90-second English intro + 3 proof stories",
+    "Hard questions + questions to ask",
+    "Reminder before interview, camera/mic check"
+  ],
+  "caps": {},
+  "approval_gates": [
+    "never sit assessment as user",
+    "no unpaid-work commitment before written terms"
+  ],
+  "connector_needed": "mail connector (read)",
+  "free": "structure + checklists",
+  "boost": "answer quality"
+}

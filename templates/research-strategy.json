@@ -1,0 +1,25 @@
+{
+  "name": "research-strategy",
+  "service": "Deep research before strategy",
+  "frequency": "on demand",
+  "agents": [
+    "Researcher",
+    "Architect",
+    "Docs"
+  ],
+  "steps": [
+    "Audit market/GitHub/competitors on all parameters",
+    "Achievements + weaknesses with evidence",
+    "Ranked options with honest arithmetic",
+    "User locks plan, then autonomous execution",
+    "Weakness -> countermeasure mapping"
+  ],
+  "caps": {},
+  "approval_gates": [
+    "no strategy before research",
+    "no invented stats"
+  ],
+  "connector_needed": "web/GitHub connector",
+  "free": "checklists + local analysis",
+  "boost": "deep synthesis"
+}

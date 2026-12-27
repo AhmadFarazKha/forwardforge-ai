@@ -1,0 +1,28 @@
+{
+  "name": "linkedin-showcase",
+  "service": "LinkedIn showcase + connecting",
+  "frequency": "daily",
+  "agents": [
+    "Coder",
+    "Vision/QA",
+    "Writer"
+  ],
+  "steps": [
+    "Build project, tests, measured numbers",
+    "Real-run demo 30-40s, screenshot QC",
+    "Keyword-rich human post, duplicate check",
+    "Schedule max 2/day, 5-6h apart, shuffled minutes",
+    "Connect 5-8 HR/bigger-company people, reply comments with proof"
+  ],
+  "caps": {
+    "posts_per_day": 2,
+    "connects_per_weekday": "5-8"
+  },
+  "approval_gates": [
+    "no fake engagement",
+    "never excluded university circles"
+  ],
+  "connector_needed": "browser adapter",
+  "free": "pack preparation",
+  "boost": "post writing quality"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "daily-report-newspaper",
+  "service": "Daily Urdu report/newspaper",
+  "frequency": "daily evening",
+  "agents": [
+    "Researcher",
+    "Docs",
+    "Vision/QA"
+  ],
+  "steps": [
+    "Collect verified facts from all trackers",
+    "Separate done/scheduled/prepared/blocked",
+    "Urdu script edition, summary first",
+    "Board + charts matching text",
+    "Email edition with attachments after approval"
+  ],
+  "caps": {
+    "editions_per_day": 1
+  },
+  "approval_gates": [
+    "no unverified claims"
+  ],
+  "connector_needed": "mail connector for email edition",
+  "free": "report generation local",
+  "boost": "writing fluency"
+}

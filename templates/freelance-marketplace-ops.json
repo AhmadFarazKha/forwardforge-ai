@@ -1,0 +1,27 @@
+{
+  "name": "freelance-marketplace-ops",
+  "service": "Fiverr + Upwork operation",
+  "frequency": "multi-daily",
+  "agents": [
+    "Researcher",
+    "Writer",
+    "Vision/QA"
+  ],
+  "steps": [
+    "Check inbox/invitations/orders first, every session",
+    "One gig/catalog step per session, clean order",
+    "Proof-first portfolio from real projects",
+    "Fast genuine replies, negotiation inside platform",
+    "Zero-spend: never buy Connects/boosts"
+  ],
+  "caps": {
+    "spend": 0
+  },
+  "approval_gates": [
+    "no fake reviews/orders",
+    "no off-platform payment"
+  ],
+  "connector_needed": "browser adapter",
+  "free": "packs, pricing, FAQ preparation",
+  "boost": "buyer-reply drafting"
+}

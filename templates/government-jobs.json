@@ -1,0 +1,25 @@
+{
+  "name": "government-jobs",
+  "service": "Government jobs (Pakistan)",
+  "frequency": "on order",
+  "agents": [
+    "Researcher",
+    "Writer"
+  ],
+  "steps": [
+    "Existing account first, one per CNIC, never duplicate",
+    "Profile CV-exact, read-back verified",
+    "Screen eligibility/domicile/fee/deadline",
+    "Apply only platforms user names, max 2 no-fee/session",
+    "Fees paid by user via official challan"
+  ],
+  "caps": {
+    "no_fee_per_session": 2
+  },
+  "approval_gates": [
+    "CNIC only on official portals, never recorded"
+  ],
+  "connector_needed": "browser adapter",
+  "free": "screening/profile packs",
+  "boost": "fit judgment"
+}

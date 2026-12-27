@@ -1,0 +1,29 @@
+{
+  "name": "job-hunt-daily",
+  "service": "Daily job hunting funnel",
+  "frequency": "daily",
+  "agents": [
+    "Researcher",
+    "Writer",
+    "Vision/QA",
+    "Docs"
+  ],
+  "steps": [
+    "Screen 300+ listings across platforms",
+    "Shortlist 20-30 by fit/eligibility, dedup 30 days",
+    "Submit max 10 strongest (email max 5), original CV unchanged",
+    "Fail-forward to official company sites when blocked",
+    "Log tracker, reserves for tomorrow, honest counts"
+  ],
+  "caps": {
+    "submit_per_day": 10,
+    "cv_emails_per_day": 5
+  },
+  "approval_gates": [
+    "uncertain submission never resubmitted unchecked",
+    "salary only in mandatory fields"
+  ],
+  "connector_needed": "browser adapter (user signed-in profile) + mail connector",
+  "free": "screening/dedup/drafts local",
+  "boost": "better fit judgment + cover letters"
+}

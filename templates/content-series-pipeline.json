@@ -1,0 +1,27 @@
+{
+  "name": "content-series-pipeline",
+  "service": "AI content series pipeline",
+  "frequency": "daily",
+  "agents": [
+    "Writer",
+    "Vision/QA",
+    "Deployer"
+  ],
+  "steps": [
+    "Story summary first, then full ordered beats",
+    "Generate/assemble parts 1.5-2 min, exact order, clean blocks",
+    "Thumbnail mandatory, QC faces+danger+PART N",
+    "Schedule TikTok->YouTube->Facebook staggered, AI label",
+    "Verified read-back, playlist/pin order"
+  ],
+  "caps": {
+    "interleave": 0
+  },
+  "approval_gates": [
+    "never post without thumbnail",
+    "quota reserved flagship first"
+  ],
+  "connector_needed": "browser adapter; clip generation = paid infrastructure (cannot free)",
+  "free": "planning, assembly, QC, scheduling packs",
+  "boost": "script/dialogue quality"
+}

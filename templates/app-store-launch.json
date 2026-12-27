@@ -1,0 +1,27 @@
+{
+  "name": "app-store-launch",
+  "service": "Zero-budget app launch",
+  "frequency": "daily checks",
+  "agents": [
+    "Coder",
+    "Vision/QA",
+    "Deployer",
+    "Docs"
+  ],
+  "steps": [
+    "Build/test app, signed package verification",
+    "Store listing EN/Urdu, screenshots, privacy page",
+    "Submit free stores first, zero spend",
+    "Monitor review, bank content packs in exact order",
+    "Play Store only from earnings"
+  ],
+  "caps": {
+    "spend": 0
+  },
+  "approval_gates": [
+    "no fake installs/reviews"
+  ],
+  "connector_needed": "browser adapter + Android SDK on PC",
+  "free": "build/QC/packs",
+  "boost": "listing copy"
+}
