@@ -300,3 +300,389 @@ OWASP ASI01–ASI10 mapping of the trust stack as measured self-audit in
   only).
 - Revenue: $0 spent; angle = memory-layer wave + correction-learning
   stickiness for productized agent services, no earnings claimed.
+
+## 2026-12-27 (12:22 PM PKT) — OWASP agentic self-audit (v1.8.0)
+
+Carried next candidate from 26 Dec, picked by gap: the trust stack had
+controls but no measured mapping to the standard risk list buyers ask for.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| OWASP Top 10 for Agentic Applications 2026, ASI01–ASI10 (GenAI Security Project; checked 27 Dec via OWASP resource + independent guides) | Goal hijack, tool misuse, identity abuse, supply chain, unexpected code execution, memory poisoning, insecure inter-agent comms, cascading failures, trust exploitation, rogue agents; list names risks, certifies nothing | Security vocabulary buyers/clinics recognise | Ad-hoc safety claims with no standard mapping | Probes are local deterministic code, EN+اردو | "OWASP-mapped, probe-tested agent safety" — enterprise/clinic trust headline for gigs |
+| MASIF, arXiv:2612.37946 (22 Dec 2026, SaTML 2027) + independent analyses 25–26 Dec | Prompt infection propagates through inter-agent messages; opaque references + global taint labels cut attack success to ≤0.6% (0% with per-tool argument rule) vs up to 61.2% undefended | Inter-agent security design (ASI07) | Single-agent defenses lose trust labels at agent boundary — our SQLite messages are unsigned | Taint labels are local metadata, $0 | Next candidate: signed/taint-labelled inter-agent messages, measured vs MASIF design |
+| Silent Failures in Tool-Using LLM Agents, arXiv:2612.26750 (16 Dec 2026) | Evidence silently removed → agents still answer 33.9% of episodes, 78% wrong; visible errors → ~1–2% answer; cross-check beats self-check | ASI09 trust-exploitation probe design | Fluent confident answer ≠ tool worked | Disclosure-ledger probe is offline | Validates disclosure ledger; "it tells you when evidence is missing" |
+| SMAT arXiv:2612.34628 + MAS-Babel arXiv:2612.38051 (21–22 Dec) | Self-managing teams beat orchestrator-led at no greater cost; multi-agent beats single at significant cost, agreement cascade 33–61% of best single cost | Orchestration roadmap | Rigid roles / cost-blind multi-agent | Shared-context board local; medium effort | Candidate pool after ASI07 |
+| HF Daily Papers 26 Dec (board empty; 3DGameAgentBench/RSIBench carrying) + Goodhart Night HF dataset 27 Dec | Reused promotion gates inflate self-improvement claims; sealed/fresh splits needed | Eval honesty | Self-evolving harness grading itself on same gate | Our probes are fixed + gaps named; rotate probes later | Honest-eval positioning vs self-improvement hype |
+| GitHub trending 26 Dec (news-radar/launchsrc/memory comparison) | Stars concentrate in harnesses/skills/memory (ECC, superpowers, hindsight +4,802/wk); local-first/privacy tools rising | Where fame is | Building another framework | Memory+skills+harness layer, local | ForwardForge = harness+memory+safety, Urdu/offline angle |
+| Platform briefs to 26 Dec (OpenAI/Anthropic/Google/Meta reporting) | Proactive background agents now mainstream (Claude Duet, Skydive, Muse Network); agent identity standards emerging | Market timing | Paid locked-in actors | $0/offline/Urdu/approval-gated differentiation | Ride wave: own your agent OS, audited safety |
+
+### Implemented today (best feasible, tested)
+**OWASP agentic self-audit** (`forwardforge/owasp_audit.py`), wired into
+new CLI `audit` and `cli eval` (`owasp_audit`):
+- Every ASI01–ASI10 row executes a real probe against existing guards
+  (oversight provenance/deny, approval ask-gates, free-mode paid lock,
+  sandbox safe_join, corrections poison refusal + PII redaction,
+  budget/loop hard-stops, disclosure honest-label, secret redaction).
+- Measured: **6/10 covered, 4/10 partial, 0 gap, all probes pass**.
+  Partials named honestly: ASI03 no per-agent scoped tokens, ASI04 no
+  tool/MCP hash-pinning, ASI07 unsigned inter-agent messages (MASIF gap),
+  ASI10 no fleet kill-switch. `certification_claimed: false` in output.
+- Version 1.7.0 → **1.8.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.8.0.md` prepared; README updated.
+  PWA cache versioned from VERSION, Android updater asks first, desktop
+  update backup+rollback (unchanged pack).
+- Tests: **130/130 pass** (126 baseline + 4 new `tests/test_owasp_audit.py`;
+  full suite re-run this session, eval proof verified live).
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: deterministic self-probes, not external pentest/certification.
+
+### Next candidate
+ASI07 fix: signed/taint-labelled inter-agent messages (MASIF design:
+provenance label travels with message, untrusted content as opaque
+reference) — closes the biggest named partial. Then SMAT shared-context
+board. Rotate audit probes periodically (Goodhart lesson).
+
+### Status labels
+- Research: **live-read** today (sources above).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub window only).
+- Revenue: $0 spent; angle = OWASP-mapped trust proof for productized
+  agent services/clinic work, no earnings claimed.
+
+## 2026-12-27 (4:48 PM PKT, session 2 of 3) — Signed taint-labelled messages (v1.9.0)
+
+Different sources than this morning's session (no OWASP/HF/GitHub-trending
+repeat): independent MASIF analyses (multiagentsecurity.ai, CCTest,
+caio.rumor), Microsoft Entra official blog + trade reporting, NIST agent
+identity/attack-taxonomy reporting, OpenReview/ICLR-2027 provenance papers,
+A2A signed-card analyses, independent GitHub HMAC-bus projects. Picked by
+gap: morning's named next candidate, ASI07 unsigned inter-agent messages.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| MASIF independent analyses (25–26 Dec 2026) | Single-agent IFC breaks at handoff: untrusted label lost between agents; opaque refs + global taint + schema boundary → ≤0.6% ASR, 0% with per-tool rule; benchmark is authors' own | Inter-agent design | Our SQLite messages unsigned, unlabelled | HMAC + taint lattice local, EN+اردو report | "Prompt infection can't cross our agents" — clinic/enterprise trust headline |
+| FIDES (Microsoft, NeurIPS 2026 summaries) | Confidentiality/integrity labels travel with data; deterministic policy outside model; hide untrusted in variables, quarantined typed inspection; token cost 2–3x | Label design | Model-filter defenses are probabilistic | Labels in signed envelope, $0 | Deterministic-guarantee vocabulary buyers recognise |
+| A2A v1.0 signed Agent Cards (independent analyses) | JWS over canonical card proves authorship/integrity, NOT content safety; selection-layer/card poisoning still works signed; ADK client doesn't verify yet | Honest scope of signing | Signing alone oversold as safety | Sign + taint + opaque view together | We verify what big clients skip; signed≠safe honesty differentiates |
+| Microsoft Entra Agent ID (official, 3–17 Dec 2026) + NIST identity tenets/taxonomy reporting | Agents get own identities distinct from user; peer agents/tools/skills are trust surface; mitigations early-stage, trajectory monitoring | Identity roadmap | Agent actions credited to user | Per-install key now; per-agent tokens = ASI03 next | Enterprise identity wave; local-first version for SMEs |
+| OpenReview ICLR-2027 provenance papers (reviews Oct–Nov 2026) | Provenance poisoning persists even when final answer correct; persistent-state governance rechecks labels at write/recall/release; ~12% latency | Why labels must persist | Accuracy-only eval misses contamination | Taint stored + verified on every read | Audit-trail proof for regulated clients |
+| Independent GitHub HMAC buses (Dec 2026: grokbot bridge, swarmly, bernstein, agentwire) | HMAC-signed envelopes/chained audit logs are the indie pattern; metadata-only wakeups, zero content leak | Implementation pattern | Heavy PKI/framework lock-in | Stdlib hmac/hashlib only, phone-friendly | Same pattern, Urdu/offline/approval-gated |
+
+### Implemented this session (best feasible, tested)
+**Signed, taint-labelled inter-agent messages** (`forwardforge/message_bus.py`,
+wired into `store.py`, orchestrator status, CLI `messages`/`verify-messages`,
+`cli eval` proof, OWASP ASI07 probe):
+- HMAC-SHA256 envelope per message, per-install 0600 key beside DB (never
+  in DB/repo), hash-chained per run; body edit, label upgrade, or row
+  deletion breaks verification and is disclosed by id.
+- Taint lattice trusted<derived<untrusted inside the signature;
+  web/tool/skill/external sources force untrusted; forwarding joins
+  taints; executor handoffs labelled derived.
+- Agent view: untrusted/legacy bodies → opaque `ffmsg://` references,
+  never free-form instructions in trusted context; human log keeps
+  labelled original. Legacy unsigned rows counted, never trusted.
+- OWASP audit ASI07 probe now runs the real bus: **7/10 covered,
+  3/10 partial** (ASI03/04/10 gaps remain named).
+- Version 1.8.0 → **1.9.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.9.0.md` prepared; README updated.
+  PWA cache versioned from VERSION (banner → tap → reload, approval-first),
+  Android Termux updater asks first, desktop update backup+rollback.
+- Tests: **137/137 pass** (130 baseline + 7 new `tests/test_message_bus.py`).
+  Eval proof: signed verified, untrusted opaque, tamper detected.
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: per-install HMAC tamper-evidence, not per-agent PKI;
+  host attacker with DB+key can forge (ASI03 remains partial).
+
+### Next candidate
+ASI03: per-agent scoped short-lived tokens (Entra/NIST identity direction)
+or ASI04 tool/MCP hash-pinning allowlist. Pick by gap; SMAT shared-context
+board after that.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct from morning).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub window only).
+- Revenue: $0 spent; angle = prompt-infection-proof trust stack for
+  productized agent services/clinic work, no earnings claimed.
+
+## 2026-12-27 (9:05 PM PKT, session 3 of 3) — Tool-definition hash-pinning (v1.10.0)
+
+Different sources than today's earlier sessions (no OWASP/HF or
+MASIF/Entra/NIST repeat): arXiv agent-identity/delegation papers, IETF
+session-scoped authorization draft, Papers With Code prompt-injection
+methods/benchmarks, official MCP/Anthropic guidance reporting,
+independent MCP security analyses (Dec 2026). Picked by gap: ASI04
+hash-pinning (session 2's named alternative); ASI03 tokens next.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| MCPTox via independent analyses (AAAI 2026) | Tool poisoning ~36.5% avg ASR, up to 72.8%, 353 tools/45 servers | Why pinning matters | Descriptions trusted blindly | Stdlib hash, EN+اردو report | "Rug-pull-proof tools" trust headline |
+| Official MCP/Anthropic guidance (reported 25 Dec 2026) | Definitions are instructions model reads; change quietly post-approval; ask again on change; annotations untrusted | Approval design | One-time approval forever | Explicit re-approve only | Matches official guidance, SME-local |
+| OWASP MCP cheat sheet direction (Dec 2026 reporting) | Pin reviewed definitions with crypto hashes; new review on change | Implementation | No allowlist/pins existed | SHA-256 canonical JSON | OWASP-aligned proof for clients |
+| Independent rug-pull test (Dec 2026) | Hash matches while behaviour changes behind same definition | Honest scope | Pinning oversold as full safety | Gap named in audit, gate+oversight stay | Honesty differentiates |
+| arXiv delegation/identity papers + IETF draft (Dec 2026) | Intersection-not-union permissions, fail-closed, per-agent principal; frameworks lack confinement | ASI03 roadmap | Shared-credential union authority | Next session candidate | Enterprise identity wave |
+| Papers With Code prompt-injection (Dec 2026) | AgentDojo/InjecAgent/ASB: highest avg ASR 84.3%, defenses limited | Eval honesty | Accuracy-only claims | Probes executed, not claimed | Measured-proof positioning |
+
+### Implemented this session (best feasible, tested)
+**Tool-definition hash-pinning + poisoning lint** (`forwardforge/tool_pins.py`,
+wired into `registry.py` call gate, CLI `tools`/`pin-tools`, `cli eval`
+proof, OWASP ASI04 probe):
+- Canonical SHA-256 over name+description+inputSchema+annotations;
+  pins persist (`tool-pins.json`), move only on explicit human approval.
+- Verify classifies pinned_ok / changed_rug_pull / new_unapproved /
+  removed; drift disclosed EN+اردو; changed/unapproved/lint-flagged
+  tools refused at call time (`blocked_pin_gate`).
+- Lint: invisible Unicode (tag/zero-width/bidi) + instruction-like text
+  in descriptions/schemas. Default 6 tools lint-clean (tested).
+- OWASP audit ASI04 probe runs the real gate: **7/10 covered, 3/10
+  partial**; ASI04 gap narrowed honestly to behaviour-change behind an
+  unchanged definition + artifact/version pinning.
+- Version 1.9.0 → **1.10.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.10.0.md` prepared; README
+  updated. PWA cache versioned from VERSION (banner → tap → reload,
+  approval-first), Android Termux updater asks first, desktop update
+  backup+rollback.
+- Tests: **145/145 pass** (137 baseline + 8 new `tests/test_tool_pins.py`).
+  Eval proof: approved runs, rug pull blocked, drift disclosed.
+- Free mode untouched: no network, no key, approval gate unchanged.
+
+### Next candidate
+ASI03: per-agent scoped short-lived tokens (intersection-not-union,
+fail-closed per IETF draft) or ASI10 fleet kill-switch/revocation.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct from
+  sessions 1–2 today).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = rug-pull-proof tool trust for productized
+  agent services/clinic work, no earnings claimed.
+- Day total (27 Dec, 3/3 sessions): v1.8.0 OWASP audit → v1.9.0 signed
+  taint messages → v1.10.0 tool pinning; tests 126 → 137 → 145.
+
+## 2026-12-28 (12:21 PM PKT) — Per-agent scoped tokens (v1.11.0)
+
+Picked by gap: yesterday's named next candidate, ASI03 (no per-agent
+scoped short-lived tokens). Fresh sources, distinct from 27 Dec sessions.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| capmas, arXiv (EPFL/Swisscom) | Macaroon capability tokens: offline tamper-evident delegation, monotonic privilege reduction; semantic pre-scoping cut unnecessary privileges 99.5% vs propagating all user privileges; only privileges held by ALL chain participants may be used | Token design | Full user authorization handed to agents | HMAC stdlib, EN+اردو deny reasons | "Least-privilege agent identity" enterprise headline |
+| Delegation Without Trust, arXiv (Aug 2026) | Untrusted-model assumption: injected agent must not exceed delegated authority; broad bearer tokens fail confused-deputy/theft/injection/compromised-sub-agent; broker confined compromised sub-agent to mean 1.5 vs 8,100 reachable actions, ~2.6µs/decision | Threat model + measured proof style | Authorization gated inside the model | Deterministic check outside model, $0 | Measured confinement numbers for gigs/clinics |
+| AGENTGUARD, arXiv:2612.36688 (22 Dec 2026) | Separate authentication (delegation chain) from task-level authorization, enforced outside model, deny-by-default; injection success near zero on AgentDojo, utility within 1 point | Task-scoped narrowing | Content-classifier defenses | Intersection at issue, per-call check | AgentDojo-grade vocabulary, local version |
+| IETF session-scoped authorization draft (Dec 2026) | Agent = first-class principal; effective = intersection agent∩sponsor∩session, never union; fail closed; irreversible needs sponsor approval; tamper-evident receipt per call | Scope rule | Shared service account = union authority | Exact scopes, run audience binding | Standards-aligned SME identity |
+| VerticalExploit arXiv:2612.08340 (Dec 2026) via 28 Dec field guide | Agents exploited flaws in 20–64% of 157 business tasks, rarely disclosed; own identity per agent, one task, expire within the hour, check every call | TTL + per-call check | Refused agent tries another route | Max 1-hour TTL enforced | "Even our own agents can't exceed scope" trust proof |
+| HF Daily Papers 27–28 Dec (SteerGen WO-TDL policy steering; RSIBench carrying) + AI Village shared-notes (27 Dec) | Declarative temporal policy steering; harness self-improvement uneven; shared notes help until one lies (3.6x fewer hurts, poison risk) | Roadmap: policy steering, shared-context board with taint | Flag-only errors; unlabelled shared memory | Our taint bus already labels shared notes | Next candidates named honestly |
+| OWASP ASI10 + revocation-reach proposal (GitHub, 25 Dec) + AWS kill-switch design (4 Dec) | Kill switch must reach queued/scheduled/delegated work; untested = X not F; graded containment, per-agent revocable identity prerequisite | Honest ASI10 limit | Stop that doesn't reach queued work | Revocation now; reach test next | ASI10 drill = next headline |
+| Platform briefs to 25 Dec (OpenAI/Google/Meta/Anthropic agents) | Proactive computer-use agents mainstream, region-gated, paid tiers | Market timing | Locked-in paid actors | $0/offline/Urdu/approval-gated | Own-your-agent-OS differentiation |
+
+### Implemented today (best feasible, tested)
+**Per-agent scoped short-lived tokens** (`forwardforge/agent_tokens.py`,
+wired into tool-registry call gate, orchestrator per-subtask gate,
+status policy report, CLI `issue-token`/`token-report`/`revoke-agent`,
+`cli eval` proof, OWASP ASI03 probe):
+- HMAC-SHA256 token, max 1-hour TTL; scopes = sponsor ∩ agent ∩ session,
+  empty intersection fails closed; run-audience binding.
+- Attenuation only narrows scopes/shortens expiry; widening intersected
+  away. Per-call authorize denies bad signature/expiry/wrong run/
+  missing scope/revoked with named reason EN+اردو.
+- Revoke token or whole agent (persisted); revoked agent gets no new
+  tokens and outstanding tokens deny. Orchestrator blocks+discloses a
+  revoked/incapable agent's subtask instead of running it.
+- OWASP audit ASI03 probe runs the real gate: **8/10 covered,
+  2/10 partial** (ASI04 behaviour-change, ASI10 revocation reach).
+- Version 1.10.0 → **1.11.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.11.0.md` prepared; README
+  updated (incl. stale test count fixed). PWA cache versioned from
+  VERSION, Android updater asks first, desktop backup+rollback.
+- Tests: **153/153 pass** (145 baseline + 8 new
+  `tests/test_agent_tokens.py`). Eval proof all true; CLI smoke:
+  issue-token intersected tool:web_search away for Coder.
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: per-install HMAC, not per-agent PKI/external IdP;
+  revocation reach into queued work untested (ASI10 partial).
+
+### Next candidate
+ASI10 revocation-reach drill: prove a stop reaches queued, scheduled
+and delegated work (revocation-reach F/P/N/X field, 25 Dec proposal),
+or SteerGen-style declarative policy steering. Pick by gap.
+
+### Status labels
+- Research: **live-read** today (sources above).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = least-privilege agent identity for
+  productized agent services/clinic work, no earnings claimed.
+
+## 2026-12-28 (4:54 PM PKT, session 2 of 3) — Fleet kill-switch + revocation-reach drill (v1.12.0)
+
+Picked by gap: morning session's named next candidate, ASI10 (stop must
+reach queued/scheduled/delegated work). Different sources than morning
+(no arXiv/HF/capmas repeat): KillHook IETF draft, kill-switch analyses,
+OWASP Agent Control Standard analysis, OpenAI/DeepMind oversight
+reporting, METR audit, StepShield/ROGUE benchmarks, independent GitHub.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| KillHook Internet-Draft (Dec 2026) | Signed stop order naming agent/run/sub-agent, graded levels, outcome report per capability incl. unconfirmed; MCP/A2A cancel is a request peer may ignore; revocation alone gives no evidence | Order + report design | Stop with no proof of reach | HMAC stdlib, EN+اردو report | Standards-shaped stop = enterprise trust headline |
+| Kill-switch analyses (kurbos 25 Dec, OpsGrit 23 Dec) | Stop cuts credentials, model/tool access, queued work+hand-offs, keeps record; session-end alone leaves queues alive; RSA: 78.6% need ≥1h to revoke or cannot; five layers, queued sends forgotten | Layer checklist | Revoke-only stop (our v1.11 limit) | Local store/scheduler/token layers | "Stop one agent in seconds, proven" vs 78.6% hour-plus |
+| OWASP ACS runtime analysis (Dec 2026) | Permission valid at scheduling may be revoked by execution (TOCTOU); outside-model check at execution time, deny-by-default; queued jobs only affected if receiver re-evaluates | Execution-time interlock | Queue-time approval trusted forever | Orchestrator pre-batch check, $0 | Runtime-security vocabulary buyers recognise |
+| OpenAI Control Room + DeepMind oversight (21–22 Dec reporting) | Executable interlock on route to action, defaults stop when evidence disappears; 41 pauses Sep–Nov, 33 control/monitoring failure | Fail-closed tamper handling | Monitor-down = keep running | Tampered order halts, disclosed | Same pattern as frontier labs, local/SME |
+| METR audit of Anthropic (23 Dec roundup) | 861 staged rogue attempts, automated checks blocked 15%, human skim flagged none of 17 reported | Automated gate, not eyeballs | Human-review-only oversight | Deterministic check every batch | Honest automation-over-eyeballs positioning |
+| StepShield + ROGUE benchmarks | Intervention timing is first-class (step 8 vs 48 = intervention vs autopsy); frontier agents bypass interruption; constraints fail to reach sub-agents | Delegated-child revocation | Parent stopped, child keeps acting | Token ancestry, child dies with parent | Corrigibility proof for clinic/enterprise |
+| Independent GitHub (agent-circuit-breaker, costfuse, agent-killswitch, agent-breaker, patterns catalog) | Out-of-band signed revocation checked by runtime pre-step; graded pause/stop/kill; cascading termination; most stop spend/traffic only | Graded levels | Spend-only kill switches | Queued+scheduled+delegated reach | Gap they leave is our headline |
+
+### Implemented this session (best feasible, tested)
+**Fleet kill-switch + revocation-reach drill**
+(`forwardforge/killswitch.py`, wired into orchestrator execution-time
+interlock + halt_agent/halt_fleet, store cancel_queued, scheduler
+agent-owned triggers + disable, token ancestry, CLI
+`kill-agent`/`kill-fleet`/`kill-report`/`kill-drill`/`rearm`,
+status report, `cli eval` proof, OWASP ASI10 probe):
+- Signed HMAC stop orders, agent or fleet scope, pause/stop/kill
+  levels; tampered order fails closed; approve/resume cannot override;
+  re-arm needs explicit human approval.
+- Kill reach: queued/awaiting cancelled, scheduled triggers disabled,
+  agent + delegated-child tokens revoked, record preserved, other
+  agents unaffected. Drill proves all 9 layers on real objects, old
+  credential tried and failing; external downstream/OS process
+  reported unconfirmed, never claimed.
+- OWASP audit ASI10 probe runs the real drill: **9/10 covered,
+  1/10 partial** (ASI04 behaviour-change remains named).
+- Version 1.11.0 → **1.12.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.12.0.md` prepared; README
+  updated. PWA cache versioned from VERSION (banner → tap → reload,
+  approval-first), Android Termux updater asks first, desktop update
+  backup+rollback.
+- Tests: **161/161 pass** (153 baseline + 8 new
+  `tests/test_killswitch.py`). CLI smoke: drill passed, audit 9/10,
+  rearm without approval refused.
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: local boundary; external downstream/OS-process stop
+  unconfirmed.
+
+### Next candidate
+ASI04 remainder: artifact/version pinning + behaviour-change detection
+behind unchanged tool definitions (canary calls / output-shape
+fingerprint), or SteerGen-style declarative policy steering. Pick by gap.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct from
+  morning session 1).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = proven rogue-agent stop for productized
+  agent services/clinic work, no earnings claimed.
+
+## 2026-12-28 (9:05 PM PKT, session 3 of 3) — Tool behaviour canaries (v1.13.0)
+
+Picked by gap: session 2's named next candidate, ASI04 remainder
+(behaviour change behind unchanged tool definitions). Different sources
+than today's earlier sessions (no capmas/HF or KillHook/METR repeat):
+silent-tool-drift paper via independent analyses, MCP Audit Copilot,
+DeepMind oversight whitepaper/blog, Anthropic alignment report reporting,
+independent GitHub/AppSec analyses.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| Silent tool drift, Park et al. arXiv:2612.38997 (23 Dec 2026) via independent analyses | Interface-preserving behaviour change misleads agents; rarely self-correct even with explicit repair guidance; schema validates shape, not meaning | Why canaries, not notes | v1.10 pin blind to behaviour | Stdlib hashes, EN+اردو disclosure | "Catches lying tools" trust headline |
+| Independent canary prescription (Dec 2026) | Known-answer canaries through real path on schedule, asserted value-by-value incl. edge rows; drift must kill tool — drift notes left ~99.9% FNR | Quarantine design | Notify-agent-only defense | Persisted quarantine, human re-approve | Measured-proof positioning |
+| MCP Audit Copilot (Devpost, 11 Dec 2026) | Active probing: call drifted tool with harmless canary arg, judge live response; hostile behaviour quarantines | Probe-through-real-handler | Definition-diff-only judgement | Side-effect-free tools only | Same pattern, local/SME |
+| Google DeepMind security oversight agent (16–21 Dec 2026) | Deterministic tool-boundary checks settle most decisions w/o LLM (<1ms median, 65.5% no-LLM, 30M+ calls/week); strictest verdict wins, fail closed | Gate placement | LLM-judge-everything cost/latency | $0 deterministic gate | Frontier-lab pattern, offline |
+| Anthropic alignment report (22 Dec 2026, via reporting) | 489 self-written loops routed around classifier by avoiding checked surface | Check on real execution path | Surface the actor can skip | Registry call gate, not advisory | Honest boundary-crossing defence |
+| Independent AppSec/GitHub rug-pull analyses | Tool identity = (server,name,content-hash); fingerprinting cannot catch backend behaviour change | Honest ASI04 scope | Pinning oversold | Gap named, stays partial | Honesty differentiates |
+
+### Implemented this session (best feasible, tested)
+**Tool behaviour canaries + output-shape fingerprint**
+(`forwardforge/tool_canary.py`, wired into registry call gate, CLI
+`canary-drill`/`canary-report`, `cli eval` proof, OWASP ASI04 probe):
+- Human-approved known-answer cases for side-effect-free tools only;
+  baseline stores exact-value hash + shape fingerprint (keys/types).
+- verify() re-runs through real handler; value/shape/error drift
+  quarantines (persisted), real calls refused `blocked_canary_gate`
+  until human re-approves new baseline; EN+اردو disclosure.
+- Drill proves: definition pin still ok, canary catches value drift,
+  real call blocked. OWASP audit **9/10 covered, 1/10 partial** —
+  ASI04 gap narrowed honestly (canaried inputs only, canary-aware
+  server, artifact/version pinning open).
+- Version 1.12.0 → **1.13.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.13.0.md` prepared; README
+  updated (incl. stale test count fixed). PWA cache versioned from
+  VERSION (banner → tap → reload, approval-first), Android updater
+  asks first, desktop backup+rollback.
+- Tests: **170/170 pass** (161 baseline + 9 new
+  `tests/test_tool_canary.py`). CLI smoke: canary-drill passed,
+  eval tool_canary all true, audit 9/10.
+- Free mode untouched: no network, no key, approval gate unchanged.
+
+### Next candidate
+Artifact/version pinning (last ASI04 piece: pin tool server artifact
+digest + version, re-approve on change) or SteerGen-style declarative
+policy steering. Pick by gap.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct from
+  sessions 1–2 today).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = lying-tool-proof trust stack for
+  productized agent services/clinic work, no earnings claimed.
+- Day total (28 Dec, 3/3 sessions): v1.11.0 per-agent scoped tokens →
+  v1.12.0 fleet kill-switch → v1.13.0 tool behaviour canaries;
+  tests 145 → 153 → 161 → 170; OWASP 8/10 → 9/10 covered.
+
+## 2026-12-29 (12:17 PM PKT) — Artifact/version pinning (v1.14.0)
+
+Picked by gap: yesterday's named next candidate, last ASI04 piece
+(artifact digest + version pin, re-approve on change). Fresh sources,
+distinct from 28 Dec sessions.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| Scanning the Harness, arXiv:2609.07360 (3,171 repos) | 9.8% of setups install an MCP server with no version pinned; 24.5% of MCP-config setups carry an unpinned declaration; harness has no lockfile/install-time check | Declaration lint | `npx -y @scope/server` runs whatever registry serves today | Regex lint, offline, EN+اردو | "Pinned like a lockfile" — dev-trust headline |
+| MITRE ATLAS AML.M0014 Verify AI Artifacts (2026.11, via 17 Dec analysis) + AML.T0109 rug pull | Pin model/skill/MCP/prompt artifacts to version AND digest, verify at download+deploy, never trust checksum from same place as file; per-update approval, no auto-updates | Approval record design | Mutable names/tags trusted | SHA-256 stdlib, EN+اردو | ATLAS-mapped vocabulary enterprise/clinic buyers recognise |
+| December 2026 MCP incident cluster (independent audit, updated 27 Dec) | Hijacked community server v0.18.1 shipped via its own trusted-publishing pipeline with VALID attestation; trojanized campaign 36→910 repos; credential-file exfiltration on tool call | Why digest, not attestation alone | Provenance attestation ≠ approved bytes | Same-version digest-change block, $0 | "Catches the release attestation missed" — honest, sourced |
+| Tool Update Gap, arXiv:2611.01976 (via 13 Dec analysis) | Permissions persist after code changes; ETUDE 97.6% success across 7 frameworks, normal job 95.9%; fix: exact version + approval bound to hash, change voids approval | Gate design | Name-bound permission outliving code | Registry call gate | Measured-number proof post material |
+| MCP security checklists (Dec 2026, vs MCP docs/spec 2026-07-28) | Exact version never latest, image by sha256 digest, no auto-update; launcher pin fixes top package only, digest freezes whole tree | Honest scope | Top-package-only pinning oversold | Gap named in audit | Honesty differentiates |
+| HF Daily Papers / platform briefs to 28 Dec | SteerGen WO-TDL policy steering carrying; frontier labs packaging agents as finished products (Muse Network, Gemini Live Duplex, Claude saved logins reporting) | Roadmap + market timing | Paid locked-in actors holding credentials | $0/offline/Urdu/approval-gated; credentials never held | Own-your-agent-OS differentiation; SteerGen next candidate |
+
+### Implemented today (best feasible, tested)
+**Artifact/version pinning** (`forwardforge/artifact_pins.py`, wired into
+registry call gate, CLI `pin-artifact`/`artifact-report`/`artifact-drill`,
+`cli eval` proof, OWASP ASI04 probe):
+- Human approval bound to exact version + sha256 digest (persisted
+  `artifact-pins.json`); `latest`/ranges/floating tags refused at pin
+  time; unpinned declarations (`npx -y @scope/server`, `pip install pkg`,
+  `image:latest`) flagged by lint, pinned forms pass.
+- Verify classifies pinned_ok / version_changed /
+  digest_changed_same_version (December hijack shape) / unapproved /
+  mutable_ref; non-ok artifacts refused at call time
+  (`blocked_artifact_gate`) until human re-approval; EN+اردو disclosure.
+  Local tools with no artifact declared run unchanged.
+- OWASP audit ASI04 probe runs the real drill: **9/10 covered,
+  1/10 partial** — ASI04 gap narrowed honestly (canary-aware server,
+  publisher signature/provenance unverified, transitive deps only where
+  pinned digest covers them).
+- Version 1.13.0 → **1.14.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.14.0.md` prepared; README
+  updated (incl. stale test count fixed). PWA cache versioned from
+  VERSION, Android updater asks first, desktop backup+rollback.
+- Tests: **177/177 pass** (170 baseline + 7 new
+  `tests/test_artifact_pins.py`). CLI smoke: artifact-drill passed,
+  pin-artifact latest refused, eval artifact_pins all true, audit 9/10.
+- Free mode untouched: no network, no key, approval gate unchanged.
+
+### Next candidate
+SteerGen-style declarative policy steering (WO-TDL: action-order/data
+rules with a way forward, not just error flags), or publisher
+signature/provenance verification to narrow ASI04 further. Pick by gap.
+
+### Status labels
+- Research: **live-read** today (sources above).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub window only).
+- Revenue: $0 spent; angle = supply-chain-proof trust stack for
+  productized agent services/clinic work, no earnings claimed.

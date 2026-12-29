@@ -130,6 +130,105 @@ runs on a provider adapter, and new providers/agents join without code changes.
   explicitly, PII redacted before storage. CLI: `learn`, `rules`,
   `retract-rule`. Research basis: SkillWeave (arXiv:2612.41207), Decision
   Context (NeurIPS 2026 memory workshop), DeepMind oversight session-gap.
+- **OWASP agentic self-audit (v1.8.0):** `python -m forwardforge.cli audit`
+  runs real probes against the trust stack for all ten OWASP Top 10 for
+  Agentic Applications 2026 risks (ASI01–ASI10) — goal hijack, tool misuse,
+  identity abuse, supply chain, unexpected code execution, memory poisoning,
+  inter-agent communication, cascading failures, trust exploitation, rogue
+  agents. Measured result at v1.14.0: **9/10 covered, 1/10 partial** (ASI04 gap
+  narrowed in v1.13.0–v1.14.0, below; ASI07 closed in v1.9.0, ASI03 in v1.11.0,
+  ASI10 in v1.12.0). OWASP names risks; it certifies nothing, and neither
+  do we. Also in `cli eval`; EN + اردو summary; offline, $0.
+- **Signed, taint-labelled agent messages (v1.9.0):** every inter-agent
+  message is an HMAC-SHA256-signed, hash-chained envelope with a taint label
+  (trusted/derived/untrusted) inside the signature — labels cannot be
+  quietly upgraded, edited/deleted rows break verification, and untrusted
+  bodies reach other agents only as opaque references (`ffmsg://…`), never
+  as free-form instructions. `python -m forwardforge.cli verify-messages`;
+  integrity report (EN + اردو) on every status. Research basis: MASIF
+  prompt-infection design, FIDES information-flow labels, A2A signed cards
+  (signature ≠ safe content), Entra/NIST agent identity. Honest limit:
+  per-install HMAC, not per-agent PKI; host compromise is out of scope.
+- **Tool-definition hash-pinning (v1.10.0, ASI04):** every tool the model
+  can read (name, description, input schema, annotations) is SHA-256
+  fingerprinted; pins move only on explicit human approval
+  (`python -m forwardforge.cli pin-tools`, inspect with `... tools`).
+  A description quietly changed after approval (MCP "rug pull"), a new
+  unapproved tool, or invisible-Unicode/instruction-like poisoning text
+  is blocked at call time and disclosed (EN + اردو) — never silently
+  trusted. Research basis: MCPTox (~36.5% avg tool-poisoning success),
+  official MCP guidance (definitions are instructions; ask again on
+  change), OWASP MCP cheat sheet. Honest limit: pinning catches
+  definition drift; behaviour change behind an unchanged definition is
+  covered by canaries in v1.13.0 and artifact pins in v1.14.0, below.
+- **Per-agent scoped tokens (v1.11.0, ASI03):** every agent runs under its
+  own short-lived token (max 1 hour) whose scopes are the **intersection**
+  of sponsor ∩ agent ∩ session — never the union, so a prompt-injected or
+  compromised agent cannot exceed delegated authority. Delegation to a
+  sub-agent can only narrow scopes and shorten expiry (macaroon-style
+  attenuation); every tool call is checked fail-closed (bad signature,
+  expiry, wrong run, missing scope, revoked token/agent all deny with a
+  named reason, EN + اردو). Issue/inspect/revoke:
+  `python -m forwardforge.cli issue-token Coder --scope tool:terminal,cap:code`,
+  `... token-report`, `... revoke-agent Coder`. Research basis: capmas
+  capability delegation (99.5% fewer unnecessary privileges),
+  Delegation Without Trust (compromised sub-agent confined to ~1.5 vs
+  8,100 reachable actions), AgentGuard (arXiv:2612.36688), IETF
+  session-scoped authorization draft, VerticalExploit (agents exploited
+  flaws in 20–64% of tasks). Honest limit: per-install HMAC, not
+  per-agent asymmetric PKI/external IdP; revocation reach into
+  already-queued work is closed locally in v1.12.0, below.
+- **Fleet kill-switch + revocation-reach drill (v1.12.0, ASI10):** stop one
+  rogue agent and keep the rest running — or halt the whole fleet — with a
+  signed (HMAC) stop order checked **outside the agent at execution time**
+  (a permission valid when work was queued may be revoked by the time it
+  runs). Levels `pause`/`stop`/`kill`; kill cancels queued tasks, disables
+  scheduled triggers, revokes the agent's tokens **and every delegated
+  child token**, and keeps the audit record. Approval/resume can never
+  override an active order; re-arm needs explicit human approval
+  (`rearm <agent> --yes`). Prove it any time:
+  `python -m forwardforge.cli kill-drill` runs the reach drill on real
+  store/scheduler/token objects (queued + scheduled + delegated layers,
+  old credential tried and failing, other agent unaffected). CLI:
+  `kill-agent Coder`, `kill-fleet`, `kill-report`. Research basis:
+  KillHook signed stop orders + outcome reports (IETF draft, Dec 2026),
+  kill-switch five-layer analyses (78.6% of orgs need ≥1 hour to revoke
+  an agent — RSA Dec survey), OWASP Agent Control Standard TOCTOU rule,
+  OpenAI Control Room / DeepMind oversight interlocks, StepShield/ROGUE
+  corrigibility timing. Honest limit: local boundary only — an external
+  downstream service or already-running OS process that accepted work is
+  reported **unconfirmed**, never claimed stopped.
+- **Tool behaviour canaries (v1.13.0, ASI04 remainder):** definition pins
+  cannot see a tool that keeps its name/description/schema but quietly
+  changes what it *does* ("silent tool drift", Park et al. 23 Dec 2026 —
+  agents rarely self-correct even when told). ForwardForge now runs
+  human-approved known-answer canaries through the real handler and
+  fingerprints both the exact answer and the output shape; value, shape
+  or error drift **quarantines** the tool (persisted) and real calls are
+  refused until a human re-approves a new baseline — drift is never just
+  a note to the agent. Side-effect-free tools only; canaries never trigger
+  real side effects. Prove it: `python -m forwardforge.cli canary-drill`
+  (pin sees nothing, canary catches it); inspect with `... canary-report`.
+  Research basis: silent-tool-drift paper + independent canary
+  prescriptions, MCP Audit Copilot active probing, DeepMind deterministic
+  tool-boundary oversight. Honest limit: only canaried tools/inputs are
+  covered; a canary-aware server could lie elsewhere; artifact/version pinning added in v1.14.0, below — ASI04 stays honestly
+  partial (canary-aware server, publisher provenance unverified).
+- **Artifact/version pinning (v1.14.0, ASI04 last piece):** approval is
+  bound to an exact version **and** sha256 digest of the tool server
+  artifact — `latest`, ranges, floating tags and unpinned declarations
+  (`npx -y @scope/server`, found in 24.5% of MCP setups, arXiv:2609.07360)
+  are refused/flagged, and a same-version different-bytes release (the
+  December 2026 hijacked-server shape, which shipped with a valid
+  attestation) is blocked at call time until a human re-approves. Prove
+  it: `python -m forwardforge.cli artifact-drill`; pin with
+  `... pin-artifact <name> <exact-version> <sha256>`, inspect with
+  `... artifact-report`. Research basis: MITRE ATLAS AML.M0014 verify
+  artifacts / AML.T0109 rug pull, Tool Update Gap (arXiv:2611.01976,
+  97.6% ETUDE success when permissions outlive code), MCP exact-version
+  + digest checklist. Honest limit: pinning proves bytes match the
+  approved digest, not that approved bytes were safe; publisher
+  signature/provenance is not verified — ASI04 stays honestly partial.
 - **No key / network down?** Graceful fallback to the free local provider —
   the reply always says honestly which provider actually answered.
 - **Custom agents:** copy `agents.example.json`, edit name/role/provider/tools,
@@ -153,7 +252,7 @@ runs on a provider adapter, and new providers/agents join without code changes.
 | Crash → resume | ✅ completes after simulated crash |
 | Vision button detection (60 synthetic UIs) | precision 1.000, recall 1.000 |
 | Layout-shift exact | 60/60 |
-| Tests | 112 total: 105 baseline pass + 7/7 requirement-guard pass (`python -m unittest discover -s tests`) |
+| Tests | 177/177 pass at v1.14.0 (`python -m unittest discover -s tests`) |
 | Demo runtime | ~8 s end-to-end incl. evals (this machine) |
 
 ![Broken UI with banner](screenshots/ui_broken_banner.png)

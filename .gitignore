@@ -12,3 +12,4 @@ otp-outbox.txt
 *.key
 *.pem
 uploads/
+*.msgkey
