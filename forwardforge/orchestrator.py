@@ -8,6 +8,7 @@ from .registry import AgentRegistry
 from .providers import provider_status
 from .safety import BudgetGuard, LoopDetector, BudgetExceeded, redact, pii_scan
 from .oversight import review_action, oversight_report
+from .message_bus import agent_view
 
 class ForwardForge:
     def __init__(self, home=".forwardforge", registry=None, agents_config=None):
@@ -16,6 +17,18 @@ class ForwardForge:
         # Multi-provider agent collaboration: custom agents via config/API.
         self.registry = registry or (AgentRegistry.from_config(agents_config)
                                      if agents_config else AgentRegistry())
+        # Per-agent scoped tokens (v1.11.0, ASI03): key + revocations
+        # persist in the install home, never in the repo.
+        from .agent_tokens import AgentTokenAuthority
+        self.token_authority = AgentTokenAuthority(
+            key_path=self.home/"agent-tokens.key",
+            revocation_path=self.home/"revoked-tokens.json")
+        # Fleet kill-switch (v1.12.0, ASI10): signed stop orders checked
+        # outside the agent at execution time; approval cannot override.
+        from .killswitch import KillSwitch
+        self.killswitch = KillSwitch(
+            key_path=self.home/"agent-tokens.key",
+            state_path=self.home/"killswitch.json")
     def submit(self, task):
         nodes = plan(task)
         assignments = self.registry.assign(nodes)
@@ -32,6 +45,17 @@ class ForwardForge:
         crash_after=N simulates a crash after N tasks (for resume testing)."""
         run = self.store.run(rid); ws = run["workspace"]; done_count = 0
         while True:
+            # Kill-switch interlock (v1.12.0): decided outside the agent
+            # at execution time — a permission valid when queued may be
+            # revoked by now (TOCTOU). Fleet order halts the run; an
+            # agent order blocks only that agent's tasks (below).
+            fleet = self.killswitch.check()
+            if not fleet["allowed"]:
+                self.store.set_run(rid, "halted")
+                self.store.message(rid, "Oversight", "team", "deny",
+                                   fleet["summary_en"] + " "
+                                   + fleet["summary_ur"])
+                break
             tasks = self.store.tasks(rid)
             status = {t["id"]: t["status"] for t in tasks}
             if all(s in ("done","skipped") for s in status.values()):
@@ -65,6 +89,58 @@ class ForwardForge:
             ready = [t for t in ready if t not in gated]
             if not ready:
                 self.store.set_run(rid,"awaiting_approval"); break
+            # Per-agent kill-switch: halted agent's queued tasks are
+            # blocked + disclosed; other agents keep running.
+            halted = []
+            for t in ready:
+                gate = self.killswitch.check(t["agent"])
+                if not gate["allowed"]:
+                    halted.append(t)
+                    self.store.set_task(rid, t["id"], "cancelled",
+                                        gate["summary_en"])
+                    self.store.message(rid, "Oversight", "team", "deny",
+                                       gate["summary_en"] + " "
+                                       + gate["summary_ur"])
+            ready = [t for t in ready if t not in halted]
+            if not ready:
+                blocked = [t for t in self.store.tasks(rid)
+                           if t["status"] == "awaiting_approval"]
+                self.store.set_run(rid, "awaiting_approval" if blocked
+                                   else "halted"); break
+            # Per-agent token gate (v1.11.0, ASI03): each subtask runs
+            # under a short-lived token whose scopes are sponsor ∩ agent
+            # ∩ session for THIS task kind; a revoked agent or an agent
+            # lacking the capability is blocked, disclosed, fail-closed.
+            from .agent_tokens import agent_scopes
+            from .registry import KIND_CAPABILITY
+            token_denied = []
+            for t in ready:
+                need = KIND_CAPABILITY.get(t["kind"])
+                scope = f"cap:{need}" if need else f"cap:{t['kind']}"
+                try:
+                    tok = self.token_authority.issue(
+                        t["agent"], sponsor_scopes={scope},
+                        agent_scope_set=agent_scopes(
+                            self.registry.get(t["agent"])),
+                        session_scopes={scope}, run_id=rid)
+                    gate = self.token_authority.authorize(
+                        tok, scope, run_id=rid)
+                    if not gate["allowed"]:
+                        raise PermissionError(gate["reason"])
+                except (ValueError, PermissionError) as exc:
+                    token_denied.append(t)
+                    self.store.set_task(rid, t["id"], "blocked",
+                                        f"agent token gate: {exc}")
+                    self.store.message(
+                        rid, "Oversight", "team", "deny",
+                        f"Agent token denied for {t['agent']} "
+                        f"({scope}): {exc} / ایجنٹ ٹوکن مسترد۔")
+            ready = [t for t in ready if t not in token_denied]
+            if not ready:
+                blocked = [t for t in self.store.tasks(rid)
+                           if t["status"] == "awaiting_approval"]
+                self.store.set_run(rid, "awaiting_approval" if blocked
+                                   else "blocked"); break
             for t in ready:
                 budget.charge(steps=1); loops.check(t["id"]+":"+t["kind"])
             def work(t):
@@ -75,8 +151,10 @@ class ForwardForge:
                                    f"Starting {t['id']} ({t['kind']}){via}")
                 out = redact(run_executor(t["kind"], run["task"], ws))
                 self.store.set_task(rid,t["id"],"done",out)
+                # Executor output is derived data: label travels with it.
                 self.store.message(rid, t["agent"], "team", "handoff",
-                                   f"Finished {t['id']}: {redact(out)[:160]}")
+                                   f"Finished {t['id']}: {redact(out)[:160]}",
+                                   taint="derived", provenance=t["kind"])
                 return t["id"]
             with ThreadPoolExecutor(max_workers=max_workers) as ex:
                 list(ex.map(work, ready))
@@ -85,6 +163,37 @@ class ForwardForge:
                 self.store.set_run(rid,"crashed"); self.store.event(rid,"simulated_crash",done_count)
                 return self.status(rid)
         return self.status(rid)
+    def halt_agent(self, agent, level="kill", reason="operator stop"):
+        """Stop ONE agent, keep the rest running: signed order + queued
+        cancelled + triggers disabled + tokens revoked (kill level)."""
+        out = self.killswitch.activate(agent=agent, level=level,
+                                       reason=reason)
+        reach = {"cancelled_tasks": 0, "disabled_schedules": 0,
+                 "tokens_revoked": False}
+        if level in ("stop", "kill"):
+            reach["cancelled_tasks"] = self.store.cancel_queued(agent=agent)
+        if level == "kill":
+            from .scheduler import Scheduler
+            reach["disabled_schedules"] = Scheduler(
+                self.home/"forwardforge.db").disable_for_agent(agent)
+            self.token_authority.revoke_agent(agent)
+            reach["tokens_revoked"] = True
+        out["reach"] = reach
+        return out
+    def halt_fleet(self, level="kill", reason="operator stop"):
+        out = self.killswitch.activate(agent=None, level=level,
+                                       reason=reason)
+        reach = {"cancelled_tasks": 0, "disabled_schedules": 0}
+        if level in ("stop", "kill"):
+            reach["cancelled_tasks"] = self.store.cancel_queued()
+        if level == "kill":
+            from .scheduler import Scheduler
+            reach["disabled_schedules"] = Scheduler(
+                self.home/"forwardforge.db").disable_all()
+            for name in list(self.registry.agents):
+                self.token_authority.revoke_agent(name)
+        out["reach"] = reach
+        return out
     def approve_and_resume(self, rid):
         for t in self.store.tasks(rid):
             if t["status"]=="awaiting_approval":
@@ -111,7 +220,11 @@ class ForwardForge:
                 "providers":provider_status(),
                 "privacy":pii_scan(raw),
                 "oversight":oversight_report(run["task"]),
-                "messages":[{**m, "body": redact(m["body"])} for m in msgs]}
+                # Agent-facing view (v1.9.0): untrusted bodies are opaque
+                # references, never free-form instructions in context.
+                "messages":[{**m, "body": redact(m["body"])}
+                            for m in agent_view(msgs)],
+                "message_integrity": self.store.message_integrity(rid)}
         # Deviation disclosure (Dec 2026 eval research): never a silent gap
         # between plan and reality; honest label in EN + Urdu on every status.
         st["disclosure"] = disclosure_report(st)
@@ -124,4 +237,8 @@ class ForwardForge:
         from .corrections import CorrectionMemory
         st["learned_corrections"] = CorrectionMemory(
             self.home/"corrections.json").report(run["task"])
+        # Agent identity policy (v1.11.0): scopes/TTL/revocations, no
+        # token values ever shown on status.
+        st["agent_tokens"] = self.token_authority.report()
+        st["killswitch"] = self.killswitch.report()
         return st

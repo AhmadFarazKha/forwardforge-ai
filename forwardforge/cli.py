@@ -12,13 +12,33 @@ def main(argv=None):
     r = sub.add_parser("run"); r.add_argument("task"); r.add_argument("--approve", action="store_true")
     for name in ("status","approve","resume"):
         p = sub.add_parser(name); p.add_argument("run_id", nargs="?")
-    sub.add_parser("eval"); sub.add_parser("agents"); sub.add_parser("providers")
+    sub.add_parser("eval"); sub.add_parser("agents"); sub.add_parser("providers"); sub.add_parser("audit"); sub.add_parser("verify-messages")
     ln = sub.add_parser("learn"); ln.add_argument("rule")
     ln.add_argument("--scope", default="", help="comma-separated scope terms")
     rl = sub.add_parser("rules"); rl.add_argument("task", nargs="?", default="")
     rt = sub.add_parser("retract-rule"); rt.add_argument("rule_id")
     ch = sub.add_parser("chat"); ch.add_argument("prompt"); ch.add_argument("--provider", default="auto")
-    sub.add_parser("templates"); sub.add_parser("benchmark"); sub.add_parser("connectors")
+    sub.add_parser("templates"); sub.add_parser("benchmark"); sub.add_parser("connectors"); sub.add_parser("tools"); sub.add_parser("pin-tools")
+    it = sub.add_parser("issue-token"); it.add_argument("agent")
+    it.add_argument("--scope", required=True,
+                    help="comma-separated scopes, e.g. tool:terminal,cap:code")
+    it.add_argument("--ttl", type=int, default=900)
+    ra = sub.add_parser("revoke-agent"); ra.add_argument("agent")
+    sub.add_parser("token-report")
+    ka = sub.add_parser("kill-agent"); ka.add_argument("agent")
+    ka.add_argument("--level", default="kill",
+                    choices=["pause", "stop", "kill"])
+    ka.add_argument("--reason", default="operator stop")
+    kf = sub.add_parser("kill-fleet")
+    kf.add_argument("--level", default="kill",
+                    choices=["pause", "stop", "kill"])
+    kf.add_argument("--reason", default="operator stop")
+    sub.add_parser("kill-report"); sub.add_parser("kill-drill"); sub.add_parser("canary-drill"); sub.add_parser("canary-report"); sub.add_parser("artifact-drill"); sub.add_parser("artifact-report")
+    pa = sub.add_parser("pin-artifact"); pa.add_argument("name"); pa.add_argument("version"); pa.add_argument("digest")
+    pa.add_argument("--kind", default="mcp_server"); pa.add_argument("--source", default="")
+    re_ = sub.add_parser("rearm"); re_.add_argument("agent", nargs="?")
+    re_.add_argument("--yes", action="store_true",
+                     help="human approval to re-arm (required)")
     sub.add_parser("version"); sub.add_parser("update-check")
     up = sub.add_parser("update"); up.add_argument("--yes", action="store_true",
         help="approve applying the update (backup + rollback kept)")
@@ -46,7 +66,11 @@ def main(argv=None):
     elif a.cmd == "messages":
         rid = a.run_id or ff.store.latest_run()["id"]
         for msg in ff.store.messages(rid):
-            print(f"[{msg['kind']}] {msg['sender']} -> {msg['recipient']}: {msg['body']}")
+            mark = "verified" if msg.get("verified") else "UNVERIFIED"
+            print(f"[{msg['kind']}] {msg['sender']} -> {msg['recipient']} "
+                  f"(taint={msg.get('taint')}, {mark}): {msg['body']}")
+        print(json.dumps(ff.store.message_integrity(rid),
+                         indent=2, ensure_ascii=False))
     elif a.cmd == "connectors":
         from .connectors import CONNECTORS
         print(json.dumps({k:list(v.actions) for k,v in CONNECTORS.items()},indent=2))
@@ -104,6 +128,93 @@ def main(argv=None):
         else:
             out = mem.retract(a.rule_id)
         print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd == "verify-messages":
+        rid = ff.store.latest_run()["id"]
+        print(json.dumps(ff.store.message_integrity(rid),
+                         indent=2, ensure_ascii=False))
+    elif a.cmd in ("tools", "pin-tools"):
+        from .registry import default_tools
+        from .tool_pins import ToolPins
+        reg = default_tools()
+        pins = ToolPins(ff.home / "tool-pins.json")
+        if a.cmd == "pin-tools":
+            print(json.dumps(pins.approve(reg.list_tools()),
+                             indent=2, ensure_ascii=False))
+        print(json.dumps(pins.verify(reg.list_tools()),
+                         indent=2, ensure_ascii=False))
+    elif a.cmd in ("issue-token", "revoke-agent", "token-report"):
+        from .agent_tokens import agent_scopes
+        auth = ff.token_authority
+        if a.cmd == "revoke-agent":
+            print(json.dumps(auth.revoke_agent(a.agent),
+                             indent=2, ensure_ascii=False))
+        elif a.cmd == "token-report":
+            print(json.dumps(auth.report(), indent=2, ensure_ascii=False))
+        else:
+            spec = ff.registry.get(a.agent)
+            if spec is None:
+                print(json.dumps({"error": f"unknown agent {a.agent}",
+                                  "agents": sorted(ff.registry.agents)},
+                                 indent=2, ensure_ascii=False))
+            else:
+                scopes = {t.strip() for t in a.scope.split(",") if t.strip()}
+                try:
+                    tok = auth.issue(a.agent, sponsor_scopes=scopes,
+                                     agent_scope_set=agent_scopes(spec),
+                                     session_scopes=scopes,
+                                     ttl_seconds=a.ttl)
+                    check = auth.authorize(tok)
+                    print(json.dumps(
+                        {"agent": a.agent, "token": tok,
+                         "scopes": check["payload"]["scopes"],
+                         "expires_in_seconds": a.ttl,
+                         "note": "Intersection of requested and agent "
+                                 "scopes; shown once, keep private."},
+                        indent=2, ensure_ascii=False))
+                except (ValueError, PermissionError) as exc:
+                    print(json.dumps({"error": str(exc),
+                                      "summary_ur": "ٹوکن جاری نہیں ہوا — حفاظت کے لیے روکا گیا۔"},
+                                     indent=2, ensure_ascii=False))
+    elif a.cmd in ("kill-agent", "kill-fleet", "kill-report",
+                   "kill-drill", "rearm"):
+        if a.cmd == "kill-agent":
+            out = ff.halt_agent(a.agent, level=a.level, reason=a.reason)
+        elif a.cmd == "kill-fleet":
+            out = ff.halt_fleet(level=a.level, reason=a.reason)
+        elif a.cmd == "kill-report":
+            out = ff.killswitch.report()
+        elif a.cmd == "kill-drill":
+            import pathlib, tempfile
+            from .killswitch import revocation_reach_drill
+            with tempfile.TemporaryDirectory() as td:
+                out = revocation_reach_drill(pathlib.Path(td) / "drill")
+        else:
+            out = ff.killswitch.rearm(agent=a.agent, approve=a.yes)
+        print(json.dumps(out, indent=2, ensure_ascii=False, default=str))
+    elif a.cmd in ("canary-drill", "canary-report"):
+        from .tool_canary import ToolCanary, canary_drill
+        out = (canary_drill() if a.cmd == "canary-drill"
+               else ToolCanary(ff.home / "tool-canary.json").report())
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("artifact-drill", "artifact-report", "pin-artifact"):
+        from .artifact_pins import ArtifactPins, artifact_drill
+        if a.cmd == "artifact-drill":
+            out = artifact_drill()
+        else:
+            pins = ArtifactPins(ff.home / "artifact-pins.json")
+            if a.cmd == "pin-artifact":
+                try:
+                    out = pins.approve(a.name, a.version, a.digest,
+                                       kind=a.kind, source=a.source)
+                except ValueError as exc:
+                    out = {"error": str(exc),
+                           "summary_ur": "پن مسترد — درست ورژن اور sha256 ڈائجسٹ لازم۔"}
+            else:
+                out = pins.report()
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd == "audit":
+        from .owasp_audit import owasp_audit
+        print(json.dumps(owasp_audit(), indent=2, ensure_ascii=False))
     elif a.cmd == "eval":
         print(json.dumps(run_evals(), indent=2, ensure_ascii=False))
     elif a.cmd == "serve":

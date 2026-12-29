@@ -1,5 +1,12 @@
-"""Durable SQLite checkpoint store: runs, tasks, audit events. Resume after crash."""
-import sqlite3, json, time, uuid, pathlib, threading
+"""Durable SQLite checkpoint store: runs, tasks, audit events. Resume after crash.
+
+Inter-agent messages (v1.9.0) are signed, taint-labelled envelopes chained
+per run — see message_bus.py (ASI07 / MASIF prompt-infection fix).
+"""
+import sqlite3, json, time, uuid, pathlib, threading, secrets
+from .message_bus import (GENESIS, agent_view, classify_taint,
+                          integrity_report, load_or_create_key,
+                          sign_envelope, verify_envelope)
 
 class Store:
     def __init__(self, path):
@@ -14,7 +21,16 @@ class Store:
         CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, ts REAL, kind TEXT, detail TEXT);
         CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, ts REAL,
             sender TEXT, recipient TEXT, kind TEXT, body TEXT);
-        """); self.db.commit()
+        """)
+        # v1.9.0 migration: signed/taint-labelled message envelopes.
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(messages)")}
+        for col, ddl in (("taint", "TEXT"), ("provenance", "TEXT"),
+                         ("nonce", "TEXT"), ("prev_hash", "TEXT"),
+                         ("signature", "TEXT")):
+            if col not in cols:
+                self.db.execute(f"ALTER TABLE messages ADD COLUMN {col} {ddl}")
+        self.db.commit()
+        self._msg_key = load_or_create_key(self.path)
     def create_run(self, task, workspace, nodes):
         with self._lock: return self._create_run(task, workspace, nodes)
     def _create_run(self, task, workspace, nodes):
@@ -45,15 +61,71 @@ class Store:
         return dict(r) if r else None
     def events(self, rid):
         return [dict(r) for r in self.db.execute("SELECT * FROM events WHERE run_id=? ORDER BY id",(rid,))]
-    def message(self, rid, sender, recipient, kind, body):
-        """Inter-agent message bus: agents hand off / report via shared log."""
+    def message(self, rid, sender, recipient, kind, body, source=None,
+                taint=None, parent_taint=None, provenance=None):
+        """Signed, taint-labelled inter-agent envelope (v1.9.0).
+
+        source in web/tool/skill/external/... forces taint=untrusted;
+        forwarding passes parent_taint so labels never wash off.
+        """
         with self._lock:
-            self.db.execute("INSERT INTO messages(run_id,ts,sender,recipient,kind,body) VALUES(?,?,?,?,?,?)",
-                            (rid,time.time(),sender,recipient,kind,str(body)[:1000]))
+            ts = time.time(); body = str(body)[:1000]
+            label = classify_taint(source=source, taint=taint,
+                                   parent_taint=parent_taint)
+            prov = provenance or source or sender
+            prev = self.db.execute(
+                "SELECT signature FROM messages WHERE run_id=? "
+                "ORDER BY id DESC LIMIT 1", (rid,)).fetchone()
+            prev_hash = (prev[0] if prev and prev[0] else GENESIS)
+            nonce = secrets.token_hex(8)
+            sig = sign_envelope(self._msg_key, run_id=rid, ts=ts,
+                                sender=sender, recipient=recipient,
+                                kind=kind, body=body, taint=label,
+                                provenance=prov, nonce=nonce,
+                                prev_hash=prev_hash)
+            cur = self.db.execute(
+                "INSERT INTO messages(run_id,ts,sender,recipient,kind,body,"
+                "taint,provenance,nonce,prev_hash,signature) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (rid, ts, sender, recipient, kind, body, label, prov,
+                 nonce, prev_hash, sig))
             self.db.commit()
+            return cur.lastrowid
     def messages(self, rid):
-        return [dict(r) for r in self.db.execute(
-            "SELECT * FROM messages WHERE run_id=? ORDER BY id",(rid,))]
+        rows = [dict(r) for r in self.db.execute(
+            "SELECT * FROM messages WHERE run_id=? ORDER BY id", (rid,))]
+        prev_hash = GENESIS
+        for r in rows:
+            r["verified"] = bool(
+                verify_envelope(self._msg_key, r)
+                and (r.get("prev_hash") or GENESIS) == prev_hash)
+            if r.get("signature"):
+                prev_hash = r["signature"]
+        return rows
+    def agent_messages(self, rid):
+        """Agent-facing view: untrusted bodies as opaque references."""
+        return agent_view(self.messages(rid))
+    def message_integrity(self, rid):
+        return integrity_report(self.messages(rid))
+    def cancel_queued(self, agent=None, run_id=None):
+        """Kill-switch layer 5 (work in flight): pending/awaiting tasks
+        are cancelled so they cannot fire after the stop; done work and
+        the audit record are preserved. Returns tasks cancelled."""
+        with self._lock:
+            q = ("UPDATE tasks SET status='cancelled',"
+                 "output='cancelled by kill-switch' WHERE status IN"
+                 " ('pending','awaiting_approval')")
+            args = []
+            if agent: q += " AND agent=?"; args.append(agent)
+            if run_id: q += " AND run_id=?"; args.append(run_id)
+            cur = self.db.execute(q, args); self.db.commit()
+            n = cur.rowcount
+            for r in self.db.execute(
+                    "SELECT DISTINCT run_id FROM tasks WHERE"
+                    " status='cancelled'"):
+                self.event(r[0], "killswitch_cancelled",
+                           f"agent={agent or '*'} tasks={n}")
+            return n
     def latest_run(self):
         r = self.db.execute("SELECT * FROM runs ORDER BY created DESC LIMIT 1").fetchone()
         return dict(r) if r else None

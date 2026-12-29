@@ -9,15 +9,18 @@ class Scheduler:
             id INTEGER PRIMARY KEY, task TEXT, series TEXT, part INTEGER,
             every_minutes INTEGER, next_run REAL, priority INTEGER DEFAULT 5,
             enabled INTEGER DEFAULT 1)""")
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(schedules)")}
+        if "agent" not in cols:  # v1.12.0: trigger owner for kill-switch
+            self.db.execute("ALTER TABLE schedules ADD COLUMN agent TEXT DEFAULT ''")
         self.db.commit()
     def add(self, task, every_minutes=1440, series="", part=1, priority=5,
-            shuffle_minutes=17, rng=None, now=None):
+            shuffle_minutes=17, rng=None, now=None, agent=""):
         rng = rng or random; now = now if now is not None else time.time()
         jitter = rng.randint(0, max(0, shuffle_minutes)) * 60
         cur = self.db.execute(
-            "INSERT INTO schedules(task,series,part,every_minutes,next_run,priority)"
-            " VALUES(?,?,?,?,?,?)",
-            (task, series, part, every_minutes, now + every_minutes*60 + jitter, priority))
+            "INSERT INTO schedules(task,series,part,every_minutes,next_run,priority,agent)"
+            " VALUES(?,?,?,?,?,?,?)",
+            (task, series, part, every_minutes, now + every_minutes*60 + jitter, priority, agent))
         self.db.commit(); return cur.lastrowid
     def due(self, now=None):
         now = now if now is not None else time.time()
@@ -37,5 +40,15 @@ class Scheduler:
         nxt = now + row["every_minutes"]*60 + rng.randint(0, 17)*60
         self.db.execute("UPDATE schedules SET next_run=? WHERE id=?", (nxt, sid)); self.db.commit()
         return nxt
+    def disable_for_agent(self, agent):
+        """Kill-switch layer 2 (triggers): a stopped agent must not wake
+        up again at the top of the hour. Returns rows disabled."""
+        cur = self.db.execute(
+            "UPDATE schedules SET enabled=0 WHERE agent=? AND enabled=1",
+            (agent,)); self.db.commit(); return cur.rowcount
+    def disable_all(self):
+        cur = self.db.execute(
+            "UPDATE schedules SET enabled=0 WHERE enabled=1")
+        self.db.commit(); return cur.rowcount
     def list(self):
         return [dict(r) for r in self.db.execute("SELECT * FROM schedules ORDER BY id")]

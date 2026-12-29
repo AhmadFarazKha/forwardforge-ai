@@ -78,17 +78,54 @@ class AgentRegistry:
 class ToolRegistry:
     """MCP-ready tool declarations (name/description/inputSchema), local stub.
     Roadmap: connect real MCP servers (stdio/HTTP) behind this same interface."""
-    def __init__(self): self.tools = {}
-    def register(self, name, description, input_schema=None, handler=None):
+    def __init__(self, pins=None, token_authority=None, canary=None, artifact_pins=None):
+        self.tools = {}
+        self.pins = pins  # ToolPins or None (v1.10.0 ASI04 gate)
+        # AgentTokenAuthority or None (v1.11.0 ASI03 gate): when set,
+        # every call needs a scoped token granting tool:<name>.
+        self.token_authority = token_authority
+        self.canary = canary  # ToolCanary or None (v1.13.0 ASI04 gate)
+        self.artifact_pins = artifact_pins  # ArtifactPins or None (v1.14.0 ASI04 gate)
+    def register(self, name, description, input_schema=None, handler=None, artifact=None):
         self.tools[name] = {"name": name, "description": description,
                             "inputSchema": input_schema or {"type": "object", "properties": {}},
-                            "handler": handler}
+                            "handler": handler, "artifact": artifact}
         return self.tools[name]
     def list_tools(self):
         return [{k: v for k, v in t.items() if k != "handler"} for t in self.tools.values()]
-    def call(self, name, **kwargs):
+    def call(self, name, agent_token=None, run_id=None, now=None, **kwargs):
         t = self.tools.get(name)
         if not t: raise KeyError(f"unknown tool {name}")
+        if self.token_authority is not None:
+            gate = self.token_authority.authorize(
+                agent_token, f"tool:{name}", run_id=run_id, now=now)
+            if not gate["allowed"]:
+                return {"tool": name, "status": "blocked_token_gate",
+                        "reason": gate["reason"],
+                        "note": "Per-agent scoped token required; "
+                                "fail closed (ASI03)."}
+        if self.pins is not None:
+            gate = self.pins.check_call(t)
+            if not gate["allowed"]:
+                return {"tool": name, "status": "blocked_pin_gate",
+                        "reason": gate["reason"],
+                        "note": "Definition drifted or unapproved; human "
+                                "re-approval required (ASI04)."}
+        if self.canary is not None:
+            gate = self.canary.check_call(name)
+            if not gate["allowed"]:
+                return {"tool": name, "status": "blocked_canary_gate",
+                        "reason": gate["reason"],
+                        "note": "Behaviour drifted from approved canaries; "
+                                "quarantined until human re-approval (ASI04)."}
+        if self.artifact_pins is not None and t.get("artifact"):
+            gate = self.artifact_pins.check_call(t["artifact"])
+            if not gate["allowed"]:
+                return {"tool": name, "status": "blocked_artifact_gate",
+                        "reason": gate["reason"],
+                        "note": "Artifact version/digest drifted from "
+                                "approved pin; human re-approval "
+                                "required (ASI04)."}
         if t["handler"] is None:
             return {"tool": name, "status": "stub",
                     "note": "MCP-ready declaration; no handler connected yet (roadmap)."}
