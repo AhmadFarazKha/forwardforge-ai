@@ -1,0 +1,34 @@
+# ForwardForge AI — upload pack (prepared, NOT uploaded)
+Repo name: forwardforge-ai
+Description: Free Forward Deployed Engineer agent OS — assign a task, specialist agents plan, build, vision-verify and ship with human approval. No paid API key. MIT.
+Topics (10): ai-agents, forward-deployed-engineer, agentic-ai, computer-vision, python, multi-agent, human-in-the-loop, automation, urdu, open-source
+Files: README.md, LICENSE, RESEARCH.md, pyproject.toml, requirements.txt, .gitignore, forwardforge/ (8 modules), tests/, scripts/, screenshots/ (3), examples/
+Scorecard: see SCORECARD.md
+Demo (real-run ~31s): 0-5s assign task in web UI; 5-12s DAG plan appears; 12-22s agents run parallel, files appear; 22-27s vision QA + tests pass; 27-31s approval gate -> approve -> completed + workspace files.
+Ship step: scheduled GitHub window (dedup vs AhmadFarazKha repos first), then LinkedIn hero post next window. Do not burst.
+
+## v2 additions
+- RESEARCH.md deep GitHub audit (11 repos), safety.py, benchmark.py, connectors.py, scheduler.py, deploy.py, start.py/.bat/.sh, tests/test_safety.py + test_accounts.py (36 tests total)
+- Topics add: forward-deployed-engineer, ai-agents, computer-vision, free, urdu
+
+## v1.4.0 audited pack (26 Dec 2026, Ahmad go-ahead)
+- Security audit done + fixes: see SECURITY-AUDIT-2026-12-26.md in repo.
+- Multi-API-key fallback chain implemented + simulated-limit tested.
+- Tests 105/105. Clean upload folder: upload-2026-12-26/forwardforge-ai/ (90 files),
+  manifest upload-2026-12-26/MANIFEST.md with description + 10 topics.
+- Upload respecting max 3/day + ~3h spacing (26 Dec: SafeCity + DocumentForge live,
+  AeroScout Window B; ForwardForge next clean window unless Ahmad orders otherwise).
+
+## v1.13.0 pack (28 Dec 2026, session 3 — prepared, NOT uploaded)
+- Tool behaviour canaries + quarantine (ASI04 remainder); tests 170/170;
+  OWASP 9/10 covered, 1/10 partial. Release notes: RELEASE-NOTES-v1.13.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks first,
+  desktop backup+rollback; update-manifest.json 1.13.0, approval required.
+- Ship step: next scheduled GitHub window only; do not burst.
+
+## v1.14.0 pack (29 Dec 2026 — prepared, NOT uploaded)
+- Artifact/version pinning (ASI04 last piece); tests 177/177;
+  OWASP 9/10 covered, 1/10 partial. Release notes: RELEASE-NOTES-v1.14.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks first,
+  desktop backup+rollback; update-manifest.json 1.14.0, approval required.
+- Ship step: next scheduled GitHub window only; do not burst.
