@@ -32,3 +32,29 @@ Ship step: scheduled GitHub window (dedup vs AhmadFarazKha repos first), then Li
 - Update pack: PWA banner (tap to reload), Android updater asks first,
   desktop backup+rollback; update-manifest.json 1.14.0, approval required.
 - Ship step: next scheduled GitHub window only; do not burst.
+
+## v1.15.0 pack (29 Dec 2026, session 2 — prepared, NOT uploaded)
+- Declarative policy steering (prerequisites, write-once registers,
+  limits, corrective feedback with a way forward); tests 186/186;
+  OWASP 9/10 covered, 1/10 partial. Release notes: RELEASE-NOTES-v1.15.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks first,
+  desktop backup+rollback; update-manifest.json 1.15.0, approval required.
+- Ship step: next scheduled GitHub window only; do not burst.
+
+## v1.16.0 pack (29 Dec 2026, session 3 — prepared, NOT uploaded)
+- Publisher provenance verification (in-toto/SLSA claim checks bound to
+  human digest pin, builder allowlist, exact source, fail closed);
+  tests 194/194; OWASP 9/10 covered, 1/10 partial (ASI04).
+  Release notes: RELEASE-NOTES-v1.16.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks first,
+  desktop backup+rollback; update-manifest.json 1.16.0, approval required.
+- Ship step: next scheduled GitHub window only; do not burst.
+
+## v1.17.0 pack (30 Dec 2026 — prepared, NOT uploaded)
+- Per-tool argument taint rules (untrusted value cannot become recipient/
+  amount/path/command of a side-effect tool; exact-value human approval);
+  tests 204/204; OWASP 9/10 covered, 1/10 partial.
+  Release notes: RELEASE-NOTES-v1.17.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks first,
+  desktop backup+rollback; update-manifest.json 1.17.0, approval required.
+- Ship step: next scheduled GitHub window only; do not burst.

@@ -686,3 +686,168 @@ signature/provenance verification to narrow ASI04 further. Pick by gap.
 - Improvement: **prepared + tested locally**, not uploaded (GitHub window only).
 - Revenue: $0 spent; angle = supply-chain-proof trust stack for
   productized agent services/clinic work, no earnings claimed.
+
+## 2026-12-29 (4:48 PM PKT, session 2 of 3) — Declarative policy steering (v1.15.0)
+
+Picked by gap: morning session's named next candidate (SteerGen-style
+declarative policy steering). Different websites than morning session 1
+(no arXiv/MITRE/MCP-audit repeat): independent paper indexes/analyses of
+SteerGen, official AWS + Microsoft blogs, independent GitHub/PyPI.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| SteerGen via HyperAI/ChatPaper/independent analyses (UIUC, 23 Dec 2026) | WO-TDL declarative order+data rules, write-once registers for fixed facts; accept only if compliant completion still exists; rejection returns alternative args / prerequisite sequence / impossibility; 0 encoded violations, up to +18.4 pts; LLM-judge lowered accuracy 24/30 runs while leaking violations | Whole feature design | Bare "policy violation" strands agent retrying/abandoning | Stdlib rule engine, EN+اردو feedback | "Agents that recover instead of retry-looping" — clinic/commerce headline |
+| AWS AgentCore Policy, builder.aws.com (22 Dec 2026) | Cedar/Dogwood deterministic authorization at gateway, outside agent code, default-deny, forbid-wins; Dogwood temporal sequence rules; cloud/paid, gateway-bound | Gate placement + temporal rules | Prompt-level rules are probabilistic | Same placement locally, $0, no gateway | AWS-pattern governance without AWS bill |
+| Microsoft Agent Governance Toolkit (official blog + GitHub) | Deterministic sub-ms policy engine before every action (YAML/OPA/Cedar), fail-closed, OWASP-mapped; heavyweight multi-language toolkit | Fail-closed pre-execution check | LLM self-policing | One small module, offline | Enterprise vocabulary, SME weight |
+| Independent GitHub/PyPI (openguardrails, agent-tool-guardrails, forge-guardrails) | Write policy once; soft_block explanation agent recovers from; required_steps/prerequisites constrain loop; typed rails + evidence trail | Soft-block corrective feedback shape | Hard-block-only guardrails | Feedback dict in registry gate | Gap they leave (no prerequisite sequence/alternative args) is our headline |
+| Agent-C / DynaGuard baselines via analyses | SMT temporal checks can return unknown (95% MANTRA ops) and resample without feedback; learned judge leaks violations | Why deterministic + feedback, not SMT/judge | Solver timeouts, silent resampling | No solver, no judge model | Honest measured-proof positioning |
+
+### Implemented this session (best feasible, tested)
+**Declarative policy steering** (`forwardforge/policy_steering.py`, wired
+into registry call gate, CLI `policy-drill`/`policy-report`, `cli eval`
+proof):
+- Rules declared once: prerequisite (transitive, ordered missing
+  sequence), write_once register (authenticated customer cannot switch),
+  limit (compliant alternative value), forbid_after + max_calls
+  (plain "impossible now"). Cycles refused at compile time; check()
+  never mutates; trace commits only after real handler succeeds.
+- Blocked registry call returns `blocked_policy_gate` + feedback dict
+  (prerequisite_sequence, alternative_args, impossible, EN+اردو).
+  Drill proves refund-before-auth sequence, wrong-customer/over-limit
+  alternatives, corrected call runs, second refund impossible, deploy
+  gated on tests+approval.
+- Version 1.14.0 → **1.15.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.15.0.md` prepared; README
+  updated (incl. stale test count fixed). PWA cache versioned from
+  VERSION (banner → tap → reload, approval-first), Android updater asks
+  first, desktop backup+rollback.
+- Tests: **186/186 pass** (177 baseline + 9 new
+  `tests/test_policy_steering.py`). CLI smoke: policy-drill passed,
+  policy-report 8 rules, eval policy_steering all true, audit 9/10.
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: only encoded rules enforced (free-text rules not);
+  small original rule engine, not SteerGen's proved WO-TDL procedure;
+  calls bypassing the registry gate are outside this boundary.
+
+### Next candidate
+Publisher signature/provenance verification to narrow ASI04 further, or
+shared-context board with taint (shared notes help until one lies).
+Pick by gap.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct from
+  morning session 1).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = recover-don't-retry agent governance for
+  productized agent services/clinic work, no earnings claimed.
+
+## 2026-12-29 (9:05 PM PKT, session 3 of 3) — Publisher provenance verification (v1.16.0)
+
+Picked by gap: session 2's named next candidate (publisher
+signature/provenance to narrow ASI04). Shared-context taint already
+shipped in v1.9.0 message bus, so not repeated. Different websites
+than sessions 1-2 today (no arXiv/MITRE/MCP-audit, no SteerGen/AWS/
+Microsoft repeat): independent comparative analysis, Lyzr
+OpenController, Rig engineering docs.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| Applied Technology Index comparative analysis (2026) | in-toto binds predicate to subjects by digest; SLSA provenance = build type/params/deps/builder; MCP Registry ownership != build provenance; "provenance creates evidence, verification policy creates protection"; accept only specific signer-builder pairs, enforce before install/execution | Whole feature design | Pin proves bytes, not who built them or from what source | Stdlib JSON checks, offline, EN+اردو | "Who built your agent's tools — proven, offline" enterprise/clinic trust headline |
+| Lyzr OpenController (27 Dec 2026) | Sigstore keyless signing ties artefact to CI workflow identity + Rekor; always sign/verify by digest never tag; policy checks certificate identity + OIDC issuer; signing proves builder+integrity, NOT safety | Expected-builder allowlist + honest limit wording | Tag-based trust, "signed = safe" oversell | Exact-match allowlist, $0 | Honesty differentiates vs signed=safe marketing |
+| Rig engineering docs | Every intent->production step attested; any missing artifact rejects admission; chain bound to identity | Fail-closed on missing/malformed attestation | Partial evidence admitted | Malformed = blocked, tested | Admission-control vocabulary buyers recognise |
+| MASIF re-check via independent indexes (thelatestinai/neuraltrendhub, 27 Dec) | Prompt infection ASR 61.2% -> <=0.6% with opaque refs + global taint; label loss between agents is the break | Confirmed v1.9.0 taint bus already covers this; no duplicate build | Would have rebuilt shipped work | $0 | Depth: gap-picked, not trend-chased |
+
+### Implemented this session (best feasible, tested)
+**Publisher provenance verification** (`forwardforge/provenance.py`,
+CLI `provenance-drill`/`provenance-report`, `cli eval` proof):
+- in-toto Statement or DSSE envelope with SLSA predicate verified
+  offline: subject digest == human pin (v1.14.0), builder.id in
+  expected allowlist (exact), source claim exact match, recognised
+  SLSA predicateType; mismatch/missing/malformed fails closed EN+اردو.
+- Version 1.15.0 -> **1.16.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.16.0.md` prepared; README
+  updated. PWA cache versioned from VERSION (banner -> tap -> reload,
+  approval-first), Android updater asks first, desktop backup+rollback.
+- Tests: **194/194 pass** (186 baseline + 8 new
+  `tests/test_provenance.py`). CLI smoke: provenance-drill passed,
+  eval provenance all true, audit 9/10 covered 1/10 partial (ASI04).
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: claim+digest binding only — Sigstore/Fulcio signature
+  chain needs cosign/slsa-verifier (report flags if cosign installed;
+  never shelled out implicitly); human digest pin stays root of trust.
+
+### Next candidate
+Optional cosign subprocess verification when operator installs it
+(closes the signature-chain half of ASI04), or per-tool argument
+rules on the taint bus (MASIF's final 0.6% -> 0 step). Pick by gap.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct from
+  sessions 1-2 today).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = provenance-proof trust stack for
+  productized agent services/clinic work, no earnings claimed.
+- Day total (29 Dec, 3/3 sessions): v1.14.0 artifact/version pinning ->
+  v1.15.0 declarative policy steering -> v1.16.0 publisher provenance
+  verification; tests 170 -> 177 -> 186 -> 194; OWASP 9/10 covered,
+  1/10 partial (ASI04 narrowed twice, honestly not closed).
+
+## 2026-12-30 (12:14 PM PKT) — Per-tool argument taint rules (v1.17.0)
+
+Picked by gap: 29 Dec session 3's named next candidate (per-tool argument
+rules on the taint bus, MASIF residual) over optional cosign subprocess
+(needs operator-installed binary; argument rules are pure stdlib and
+close a live injection path). Fresh sources, distinct from 29 Dec.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| ATTRACK, arXiv:2612.25451 (15 Dec 2026) | Citation checks stop most indirect-injection attacks; stricter threshold on side-effect tools: attacker call ran 0/193 searched Mistral cases vs 13 citation-only, cost 6-26 utility pts; utility kept 75-89% vs 43-52% CaMeL/taint isolation; adaptive 3/194 Mistral, 0 Qwen/Gemma | Whole feature shape: strict on side-effect, utility elsewhere | Conceded gaps: needs self-hosted log-probs (closed APIs out), latency, NO data-integrity protection (falsified value in user-requested call) | Deterministic label gate, $0/offline, EN+اردو remedy | "The value itself is checked, not just the call" — clinic/commerce trust headline |
+| HF Daily Papers 29 Dec 2026 (SpeedCUA arXiv:2612.41976; FileMem) | Fast 4B executor + 27B supervisor self-play: 65.6% OSWorld-Verified, 2.14x faster; personal-file memory needs claim-level support checks before reuse | Roadmap: supervisor/executor split + claim-support before reuse | Speed without a checker; memory reused without support | Local small-model pattern noted, not built today | Next-candidate pool; no claim built |
+| TMerge, arXiv:2612.14219 (9 Dec) + Ageval, arXiv:2612.28044 (17 Dec) | Concurrent agents: validated replay reuses model replies whose input unchanged (+32% vs serial, serial-correct); long-running evals need durable state, fault recovery 75.6% vs 33.3% rerun | Confirms checkpoint/replay direction already in ForwardForge | Parallel agents corrupting shared workspace; evals restarting from scratch | Design confirmation, $0 | Durable-agent vocabulary for FDE posts |
+| Computer-use evals: OLLA arXiv:2612.07780 (4 Dec), KVM lab agents arXiv:2612.40874 (24 Dec) | Best CUA completed 52.5% of blind users' real commands; failures = grounding, constraint tracking, termination; bare model >90% basic lab tasks via IP-KVM, nothing installed on instrument PC | Constraint-tracking failure mode supports deterministic gates over model judgement | End-to-end success metrics hide step failures; accessibility ignored | Gate feedback EN+اردو, control stays human | Human-control + accessibility angle, honest numbers |
+| Independent GitHub (agent-airlock, toolgate, Dec 2026) | Converging shape: strict argument validation / allow-ask-deny before execution, fix hints model can retry; exact-argument approval in airlock | Feedback + exact-value approval shape | They validate shape/policy, not value ORIGIN — taint is our differentiator | Stdlib, no Pydantic/decision-model cost | "Origin-checked arguments" vs shape-only firewalls |
+| Lab/platform briefs to 30 Dec (secondary) | Frontier labs packaging agents as finished products, security oversight agents for injection | Market timing only | Paid locked-in actors | $0/offline/Urdu/approval-gated differentiation | Own-your-agent-OS positioning unchanged |
+
+### Implemented today (best feasible, tested)
+**Per-tool argument taint rules** (`forwardforge/argument_taint.py`,
+wired into registry call gate, CLI `argument-drill`/`argument-report`,
+`cli eval` proof):
+- Side-effect tools declare sensitive arguments (recipient/amount/path/
+  command/...); values carry trusted<derived<untrusted labels via
+  `arg_taints=` or `TaintedValue` wrappers, nested worst-wins.
+- Untrusted/unlabelled/unknown-labelled sensitive argument blocked
+  (`blocked_argument_taint_gate`, handler never runs) with EN+اردو remedy.
+  Human approval bound to sha256(tool+argument+exact value): approving
+  one recipient never approves another, never washes other arguments.
+- Read-only tools + non-sensitive arguments keep working, taint disclosed
+  (ATTRACK utility tradeoff, deterministic). No gate configured =
+  behaviour unchanged.
+- Version 1.16.0 -> **1.17.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.17.0.md` prepared; README
+  updated. PWA cache versioned from VERSION, Android updater asks first,
+  desktop backup+rollback.
+- Tests: **204/204 pass** (194 baseline + 10 new
+  `tests/test_argument_taint.py`). CLI smoke: argument-drill passed,
+  eval argument_taint all true, audit 9/10 covered 1/10 partial (ASI04).
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: labels caller-attached; re-labelling a copied value
+  trusted is outside this gate (signed bus + opaque refs cover it);
+  registry-bypassing calls outside boundary.
+
+### Next candidate
+Optional cosign subprocess verification when operator installs it
+(signature-chain half of ASI04), or claim-support check before memory
+reuse (FileMem pattern: stored claim reused only with source support).
+Pick by gap.
+
+### Status labels
+- Research: **live-read** today (sources above).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = origin-checked-arguments trust stack for
+  productized agent services/clinic work, no earnings claimed.

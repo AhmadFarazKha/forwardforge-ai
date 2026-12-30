@@ -135,7 +135,7 @@ runs on a provider adapter, and new providers/agents join without code changes.
   Agentic Applications 2026 risks (ASI01–ASI10) — goal hijack, tool misuse,
   identity abuse, supply chain, unexpected code execution, memory poisoning,
   inter-agent communication, cascading failures, trust exploitation, rogue
-  agents. Measured result at v1.14.0: **9/10 covered, 1/10 partial** (ASI04 gap
+  agents. Measured result at v1.15.0: **9/10 covered, 1/10 partial** (ASI04 gap
   narrowed in v1.13.0–v1.14.0, below; ASI07 closed in v1.9.0, ASI03 in v1.11.0,
   ASI10 in v1.12.0). OWASP names risks; it certifies nothing, and neither
   do we. Also in `cli eval`; EN + اردو summary; offline, $0.
@@ -229,6 +229,49 @@ runs on a provider adapter, and new providers/agents join without code changes.
   + digest checklist. Honest limit: pinning proves bytes match the
   approved digest, not that approved bytes were safe; publisher
   signature/provenance is not verified — ASI04 stays honestly partial.
+- **Declarative policy steering (v1.15.0):** don't just flag errors, show
+  a way forward. Business rules are declared once — prerequisites
+  (`issue_refund` needs `authenticate -> verify_order`; `deploy` needs
+  `run_tests -> human_approval`), write-once registers (the authenticated
+  `customer_id` cannot quietly switch mid-transaction), numeric limits
+  (refund cap), forbidden-after and max-calls — and checked **outside the
+  model** before a tool call runs. A blocked call returns corrective
+  feedback the agent can act on: the exact prerequisite sequence still
+  missing, the compliant alternative arguments (bound customer, capped
+  amount), or a plain "impossible now" when no compliant path remains —
+  never a bare "policy violation" that strands the agent retrying.
+  Prerequisite cycles are refused when the policy compiles; the trace
+  commits only after the real handler succeeds. Prove it:
+  `python -m forwardforge.cli policy-drill`; inspect with
+  `... policy-report`. Research basis: SteerGen WO-TDL data-temporal
+  policies (UIUC, 23 Dec 2026 — 0 encoded violations, up to +18.4 points
+  task completion; LLM-judge guardrails lowered accuracy in 24/30 runs
+  while leaking violations), AWS AgentCore Policy Cedar/Dogwood
+  (deterministic, default-deny, temporal rules), Microsoft Agent
+  Governance Toolkit (deterministic pre-execution policy engine).
+  Honest limit: only encoded rules are enforced — free-text/conversation
+  rules are not — and this is a small original rule engine, not
+  SteerGen's proved WO-TDL decision procedure.
+- **Publisher provenance verification (v1.16.0):** in-toto/SLSA
+  attestation claims checked offline before admission — subject digest
+  must equal the human pin, builder identity in the expected allowlist,
+  source claim exact, recognised SLSA predicate; mismatch fails closed
+  (EN+اردو). `python -m forwardforge.cli provenance-drill`. Honest
+  limit: claim+digest binding only; Sigstore signature chain needs
+  cosign (report says if installed). ASI04 narrowed, not closed.
+- **Per-tool argument taint rules (v1.17.0):** an untrusted value (from a
+  web page, email or tool output) may not silently become the recipient,
+  amount, path or command of a side-effect tool. Sensitive arguments need
+  a trusted/derived label, or a human approval bound to that exact value
+  (approving one recipient never approves another); unlabelled fails
+  closed. Read-only tools and non-sensitive arguments keep working, with
+  taint disclosed. `python -m forwardforge.cli argument-drill`. Research
+  basis: ATTRACK (arXiv:2612.25451 — stricter checks on tools that act on
+  the world stopped the attacker's call in 0/193 searched cases; its
+  conceded gap, falsified values inside user-requested calls, is what
+  this closes deterministically, offline, no log-probs needed). Honest
+  limit: labels are caller-attached; re-labelling a copied value trusted
+  is outside this gate (signed message bus + opaque refs cover that).
 - **No key / network down?** Graceful fallback to the free local provider —
   the reply always says honestly which provider actually answered.
 - **Custom agents:** copy `agents.example.json`, edit name/role/provider/tools,
@@ -252,7 +295,7 @@ runs on a provider adapter, and new providers/agents join without code changes.
 | Crash → resume | ✅ completes after simulated crash |
 | Vision button detection (60 synthetic UIs) | precision 1.000, recall 1.000 |
 | Layout-shift exact | 60/60 |
-| Tests | 177/177 pass at v1.14.0 (`python -m unittest discover -s tests`) |
+| Tests | 204/204 pass at v1.17.0 (`python -m unittest discover -s tests`) |
 | Demo runtime | ~8 s end-to-end incl. evals (this machine) |
 
 ![Broken UI with banner](screenshots/ui_broken_banner.png)
