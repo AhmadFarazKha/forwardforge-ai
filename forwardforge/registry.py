@@ -78,7 +78,7 @@ class AgentRegistry:
 class ToolRegistry:
     """MCP-ready tool declarations (name/description/inputSchema), local stub.
     Roadmap: connect real MCP servers (stdio/HTTP) behind this same interface."""
-    def __init__(self, pins=None, token_authority=None, canary=None, artifact_pins=None):
+    def __init__(self, pins=None, token_authority=None, canary=None, artifact_pins=None, policy_steering=None, argument_taint=None):
         self.tools = {}
         self.pins = pins  # ToolPins or None (v1.10.0 ASI04 gate)
         # AgentTokenAuthority or None (v1.11.0 ASI03 gate): when set,
@@ -86,6 +86,12 @@ class ToolRegistry:
         self.token_authority = token_authority
         self.canary = canary  # ToolCanary or None (v1.13.0 ASI04 gate)
         self.artifact_pins = artifact_pins  # ArtifactPins or None (v1.14.0 ASI04 gate)
+        # PolicySteering or None (v1.15.0): declarative order/data rules
+        # checked before execution; rejection carries a way forward.
+        self.policy_steering = policy_steering
+        # ArgumentTaintGate or None (v1.17.0): untrusted values may not
+        # become sensitive arguments of side-effect tools.
+        self.argument_taint = argument_taint
     def register(self, name, description, input_schema=None, handler=None, artifact=None):
         self.tools[name] = {"name": name, "description": description,
                             "inputSchema": input_schema or {"type": "object", "properties": {}},
@@ -93,7 +99,7 @@ class ToolRegistry:
         return self.tools[name]
     def list_tools(self):
         return [{k: v for k, v in t.items() if k != "handler"} for t in self.tools.values()]
-    def call(self, name, agent_token=None, run_id=None, now=None, **kwargs):
+    def call(self, name, agent_token=None, run_id=None, now=None, arg_taints=None, **kwargs):
         t = self.tools.get(name)
         if not t: raise KeyError(f"unknown tool {name}")
         if self.token_authority is not None:
@@ -126,10 +132,42 @@ class ToolRegistry:
                         "note": "Artifact version/digest drifted from "
                                 "approved pin; human re-approval "
                                 "required (ASI04)."}
+        taints_seen = None
+        if self.argument_taint is not None:
+            gate = self.argument_taint.check(name, kwargs, arg_taints)
+            kwargs, taints_seen = gate["kwargs"], gate["taints_seen"]
+            if not gate["allowed"]:
+                return {"tool": name,
+                        "status": "blocked_argument_taint_gate",
+                        "reason": gate["summary_en"],
+                        "violations": gate["violations"],
+                        "taints_seen": taints_seen,
+                        "note": "Untrusted value in a sensitive argument "
+                                "of a side-effect tool; re-derive from a "
+                                "trusted source or human-approve the "
+                                "exact value. " + gate["summary_ur"]}
+        verdict = None
+        if self.policy_steering is not None:
+            verdict = self.policy_steering.check(name, kwargs)
+            if not verdict["allowed"]:
+                return {"tool": name, "status": "blocked_policy_gate",
+                        "reason": "; ".join(verdict["violations"]),
+                        "feedback": verdict,
+                        "note": "Declarative policy steering: follow "
+                                "feedback.prerequisite_sequence / "
+                                "alternative_args, or stop if impossible."}
         if t["handler"] is None:
             return {"tool": name, "status": "stub",
                     "note": "MCP-ready declaration; no handler connected yet (roadmap)."}
-        return {"tool": name, "status": "ok", "result": t["handler"](**kwargs)}
+        result = t["handler"](**kwargs)
+        if self.policy_steering is not None:
+            # Commit only after the real handler succeeded, so the trace
+            # never claims a step that did not actually happen.
+            self.policy_steering.record(name, kwargs)
+        out = {"tool": name, "status": "ok", "result": result}
+        if taints_seen is not None:
+            out["taints_seen"] = taints_seen
+        return out
 
 def default_tools():
     reg = ToolRegistry()

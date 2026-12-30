@@ -150,6 +150,30 @@ def run_evals():
                      "latest_refused": _ad["latest_refused"],
                      "unpinned_declaration_flagged":
                          _ad["unpinned_declaration_flagged"]}
+    from .policy_steering import policy_drill as _policy_drill
+    _pd = _policy_drill()
+    policy_steering = {"drill_passed": _pd["passed"],
+                       "prerequisite_sequence":
+                           _pd["early_refund_blocked_with_sequence"],
+                       "alternative_args":
+                           _pd["alternative_args_offered"],
+                       "second_refund_impossible":
+                           _pd["second_refund_impossible"]}
+    from .provenance import provenance_drill as _prov_drill
+    _vd = _prov_drill()
+    provenance = {"drill_passed": _vd["passed"],
+                  "wrong_digest_blocked": _vd["wrong_digest_blocked"],
+                  "wrong_builder_blocked": _vd["wrong_builder_blocked"],
+                  "wrong_source_blocked": _vd["wrong_source_blocked"]}
+    from .argument_taint import argument_taint_drill as _arg_drill
+    _gd = _arg_drill()
+    argument_taint = {"drill_passed": _gd["passed"],
+                      "injected_recipient_blocked":
+                          _gd["injected_recipient_blocked"],
+                      "approval_does_not_transfer":
+                          _gd["approval_does_not_transfer"],
+                      "readonly_untrusted_allowed":
+                          _gd["readonly_untrusted_allowed"]}
     vis = eval_vision(60)
     return {"plan_valid": f"{plan_ok}/{len(TASKS)}", "approval_gate_enforced": gate_ok,
             "end_to_end_completed": e2e_ok, "crash_resume_completed": resume_ok,
@@ -164,4 +188,7 @@ def run_evals():
             "message_bus": message_bus, "tool_pins": tool_pins,
             "agent_tokens": agent_tokens, "killswitch": killswitch,
             "tool_canary": tool_canary, "artifact_pins": artifact_pins,
+            "policy_steering": policy_steering,
+            "provenance": provenance,
+            "argument_taint": argument_taint,
             "workspace_files": files, "vision": vis}

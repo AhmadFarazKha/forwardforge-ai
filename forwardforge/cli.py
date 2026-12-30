@@ -33,7 +33,7 @@ def main(argv=None):
     kf.add_argument("--level", default="kill",
                     choices=["pause", "stop", "kill"])
     kf.add_argument("--reason", default="operator stop")
-    sub.add_parser("kill-report"); sub.add_parser("kill-drill"); sub.add_parser("canary-drill"); sub.add_parser("canary-report"); sub.add_parser("artifact-drill"); sub.add_parser("artifact-report")
+    sub.add_parser("kill-report"); sub.add_parser("kill-drill"); sub.add_parser("canary-drill"); sub.add_parser("canary-report"); sub.add_parser("artifact-drill"); sub.add_parser("artifact-report"); sub.add_parser("policy-drill"); sub.add_parser("policy-report"); sub.add_parser("provenance-drill"); sub.add_parser("provenance-report"); sub.add_parser("argument-drill"); sub.add_parser("argument-report")
     pa = sub.add_parser("pin-artifact"); pa.add_argument("name"); pa.add_argument("version"); pa.add_argument("digest")
     pa.add_argument("--kind", default="mcp_server"); pa.add_argument("--source", default="")
     re_ = sub.add_parser("rearm"); re_.add_argument("agent", nargs="?")
@@ -211,6 +211,22 @@ def main(argv=None):
                            "summary_ur": "پن مسترد — درست ورژن اور sha256 ڈائجسٹ لازم۔"}
             else:
                 out = pins.report()
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("policy-drill", "policy-report"):
+        from .policy_steering import default_policy, policy_drill
+        out = (policy_drill() if a.cmd == "policy-drill"
+               else default_policy().report())
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("provenance-drill", "provenance-report"):
+        from .provenance import ProvenancePolicy, provenance_drill
+        out = (provenance_drill() if a.cmd == "provenance-drill"
+               else ProvenancePolicy().report())
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("argument-drill", "argument-report"):
+        from .argument_taint import (argument_taint_drill,
+                                     default_argument_policy)
+        out = (argument_taint_drill() if a.cmd == "argument-drill"
+               else default_argument_policy().report())
         print(json.dumps(out, indent=2, ensure_ascii=False))
     elif a.cmd == "audit":
         from .owasp_audit import owasp_audit
