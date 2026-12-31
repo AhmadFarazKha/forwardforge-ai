@@ -272,6 +272,46 @@ runs on a provider adapter, and new providers/agents join without code changes.
   this closes deterministically, offline, no log-probs needed). Honest
   limit: labels are caller-attached; re-labelling a copied value trusted
   is outside this gate (signed message bus + opaque refs cover that).
+- **Claim-support memory (v1.18.0):** stored is not supported. Every
+  memory claim records its supporting source sets at write time
+  (OR-of-ANDs); a claim is usable only while a full support set is
+  authorized and unexpired. Revoking a source withholds exactly its
+  sole-supported claims (no over-retention) and keeps claims another
+  authorized source still supports (no over-redaction); unsupported,
+  expired and superseded claims are withheld with EN+اردو reasons,
+  never deleted. `python -m forwardforge.cli memory-drill`. Research
+  basis: Vulcan Lab "Losing Track of Sources" (Dec 2026 — support
+  unrecoverable from merged text, 11/192 vs 184/192; write-time support
+  recording cut revocation loss 28/78 -> 0/78). Honest limit: support
+  is writer-recorded; source-text entailment is not checked.
+- **Stale-descendant memory repair (v1.19.0):** a corrected fact
+  retires the conclusions built on it — and only those. Each derived
+  conclusion records its parent values plus certificate sets (parent
+  subsets sufficient to force it); correcting a fact reports stale vs
+  kept-by-certificate, queues repairs parents-before-children, and
+  refuses child-first repair. `python -m forwardforge.cli repair-drill`.
+  Research basis: Agentic Standard Model Insight (6 Dec 2026, 3 groups —
+  stale conclusions cut accuracy 0.996 -> 0.907; tracking dependencies
+  repaired most damage with 44-57% fewer re-derivations) and Chae et
+  al.'s certificate distinction (structural descendants != stale state).
+  Honest limit: certificates are writer-recorded and the system must be
+  told a fact changed — change detection is not claimed.
+- **Async-safety epoch fence (v1.20.0):** cancel means cancel, even
+  for tool calls already in flight. Each task carries a monotonic
+  epoch; cancelling or steering advances it, pairs every pending or
+  executing call with an explicit cancellation marker, and revokes
+  every unredeemed single-use ActionCap (bound to the exact approved
+  argument bytes, redeemed immediately before OS execution — altered
+  arguments, stale epoch and cap replay all fail closed). A late
+  result from a cancelled epoch is dropped and recorded, never
+  appended to history, so it cannot corrupt the next turn.
+  `python -m forwardforge.cli async-drill`. Research basis: vHarness
+  (arXiv:2612.20556 — mis-paired results burn tokens, unrevoked calls
+  modify files after cancellation; epoch fencing + single-use caps
+  blocked 63/63 failure scenarios, prevents 52.0% of historical
+  harness bugs). Honest limit: a runtime fence, not formal
+  verification; effects a subprocess already had cannot be rolled
+  back, and the host must route execution/results through the gate.
 - **No key / network down?** Graceful fallback to the free local provider —
   the reply always says honestly which provider actually answered.
 - **Custom agents:** copy `agents.example.json`, edit name/role/provider/tools,
@@ -295,7 +335,7 @@ runs on a provider adapter, and new providers/agents join without code changes.
 | Crash → resume | ✅ completes after simulated crash |
 | Vision button detection (60 synthetic UIs) | precision 1.000, recall 1.000 |
 | Layout-shift exact | 60/60 |
-| Tests | 204/204 pass at v1.17.0 (`python -m unittest discover -s tests`) |
+| Tests | 232/232 pass at v1.20.0 (`python -m unittest discover -s tests`) |
 | Demo runtime | ~8 s end-to-end incl. evals (this machine) |
 
 ![Broken UI with banner](screenshots/ui_broken_banner.png)

@@ -851,3 +851,164 @@ Pick by gap.
   window only).
 - Revenue: $0 spent; angle = origin-checked-arguments trust stack for
   productized agent services/clinic work, no earnings claimed.
+
+## 2026-12-30 (4:48 PM PKT, session 2 of 3) — Claim-support memory (v1.18.0)
+
+Picked by gap: morning session's named next candidate (claim-support
+check before memory reuse) over optional cosign subprocess (needs
+operator binary; this is pure stdlib and closes a live memory path).
+Different websites than morning session 1 (no arXiv/HF/GitHub repeat as
+primary): Vulcan Lab research blog, Microsoft official blogs, Papers
+With Code / ScholarFeed indexes.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| Vulcan Lab "Losing Track of Sources" (Dec 2026, arXiv:2612.28144, SAC 2027) | Memory keeps attribution, loses per-claim support; revocation over-retains (Graphiti summaries) or over-redacts (Mem0); support recovered 11/192 from merged note vs 184/192 with sources; write-time support recording 28/78 -> 0/78 loss; keep claim iff an authorized support set still suffices | Whole feature design | Delete-call revocation errs both directions | Stdlib sets, offline, EN+اردو reasons | "Your agent forgets exactly what it must — no more, no less" clinic/commerce trust headline |
+| Microsoft Copilot Studio + Foundry blogs (Dec 2026) | Agent memory GA, maker/user control over what is remembered; governance/cost central at Ignite; paid cloud | Market validation: memory governance is a buying criterion | Cloud lock-in, per-seat cost | Same control locally, $0 | Enterprise-pattern memory governance without the bill |
+| SQCAD + "Memory in the Last Place" via Papers With Code/ScholarFeed (24 Dec 2026) | Lifecycle authorization (may a record keep influencing decisions) beats relevance ranking; unbounded memory reuse can break working solutions | Withhold-don't-delete lifecycle | Relevance-only retrieval asserts stale/revoked facts | Audit list, restorable | Governed-memory vocabulary buyers recognise |
+
+### Implemented this session (best feasible, tested)
+**Claim-support memory** (`forwardforge/memory_support.py`, CLI
+`memory-drill`/`memory-report`, `cli eval` proof):
+- Claims record support sets at write time (OR-of-ANDs); usable only
+  while a full set is authorized, unexpired, known (unknown = fail
+  closed). Revoke withholds sole-supported claims only, keeps
+  other-supported; unsupported/expired/superseded withheld EN+اردو,
+  never deleted, restorable on re-authorization. JSON persistence.
+- Version 1.17.0 -> **1.18.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.18.0.md` prepared; README
+  updated. PWA cache versioned from VERSION (banner -> tap -> reload,
+  approval-first), Android updater asks first, desktop backup+rollback.
+- Tests: **213/213 pass** (204 baseline + 9 new
+  `tests/test_memory_support.py`). CLI smoke: memory-drill passed,
+  eval memory_support all true, audit 9/10 covered 1/10 partial.
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: support writer-recorded; source-text entailment not
+  checked (no judge model claimed).
+
+### Next candidate
+Optional cosign subprocess verification when operator installs it
+(signature-chain half of ASI04), or stale-descendant repair (derived
+claims re-checked when a parent fact changes). Pick by gap.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct from
+  morning session 1).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = governed-memory trust stack for
+  productized agent services/clinic work, no earnings claimed.
+
+## 2026-12-30 (9:05 PM PKT, session 3 of 3) — Stale-descendant memory repair (v1.19.0)
+
+Picked by gap: session 2's named next candidate (stale-descendant
+repair) over optional cosign subprocess (needs operator binary; this
+is pure stdlib and completes the memory-governance pair with v1.18.0).
+Different websites than sessions 1-2 today (no arXiv/HF/GitHub, no
+Vulcan/Microsoft/Papers With Code repeat as primary): Agentic Standard
+Model Insight, Sourso/PaperPeel indexes, independent Sigstore guides.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| Agentic Standard Model Insight, "Saved conclusions outlive the facts behind them" (6 Dec 2026, 3 groups) | Stale derived conclusion after correction: accuracy 0.996 -> 0.907, chained lookups 0.921 -> 0.553; dependency tracking repairs most damage, 44-57% fewer re-derivations; ALL studies tell the system when a fact changed (detection untested) | Whole feature + honest limit | Corrected fact, stale conclusion still asserted | Stdlib graph, offline, EN+اردو | "Correct a fact, every conclusion built on it is re-checked" clinic/commerce headline |
+| Chae et al. via independent indexes (arXiv:2611.35443) | Structural descendants != stale state; certificate subset of parent values sufficient to force conclusion; material support reaches 95-100% of stale state covering ~half of structural descendants | Certificate sets (kept-by-certificate bucket) | Blanket cascade re-derives conclusions that never depended on the changed value | OR-of-AND sets, same shape as v1.18.0 | Targeted repair = lower cost story for FDE posts |
+| Xu et al. via Sourso/PaperPeel (arXiv:2612.12564, 8 Dec) | Full cascade invalidation removes useful notes with planted claims; targeted invalidation trades collateral vs residual | Three-bucket correction report | Cascade collateral loss | Audit list, nothing deleted | Governed-memory vocabulary, second half of v1.18.0 story |
+| Independent Sigstore/cosign guides (softwaresecurity, ecdsa, GitLab reference, Dec 2026) | Keyless verify needs exact certificate identity + OIDC issuer (valid signature alone proves nothing); offline needs bundle + trusted_root; cosign v3 offline bundle caveats | Deferred-candidate design notes | Would have shipped identity-less verification | Not built: needs operator cosign binary + trusted root | ASI04 signature half stays honestly open, design now recorded |
+
+### Implemented this session (best feasible, tested)
+**Stale-descendant memory repair** (`forwardforge/memory_repair.py`,
+CLI `repair-drill`/`repair-report`, `cli eval` proof):
+- Derived conclusions record parent values + certificate sets
+  (default full parent set). Usable iff a certificate set is fully
+  intact (parents unchanged AND themselves current — transitive).
+  Unknown parents fail closed; cycles refused at write time.
+- correct_fact() splits descendants into stale vs kept-by-certificate;
+  repair_queue() parents-before-children; rederive() refuses
+  child-first repair. JSON persistence, EN+اردو, nothing deleted.
+- Version 1.18.0 -> **1.19.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.19.0.md` prepared; README
+  updated. PWA cache versioned from VERSION, Android updater asks
+  first, desktop backup+rollback.
+- Tests: **222/222 pass** (213 baseline + 9 new
+  `tests/test_memory_repair.py`). CLI smoke: repair-drill passed,
+  eval memory_repair all true, audit 9/10 covered 1/10 partial.
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: certificates writer-recorded; fact-change detection
+  not claimed (system must be told).
+
+### Next candidate
+Optional cosign subprocess verification with exact identity+issuer
+pinning and offline bundle/trusted-root support (signature-chain half
+of ASI04), or change-detection watchers for facts (the untested gap
+all three stale-memory studies share). Pick by gap.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct from
+  sessions 1-2 today).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = governed-memory pair (support + repair)
+  for productized agent services/clinic work, no earnings claimed.
+- Day total (30 Dec, 3/3 sessions): v1.17.0 per-tool argument taint ->
+  v1.18.0 claim-support memory -> v1.19.0 stale-descendant repair;
+  tests 194 -> 204 -> 213 -> 222; OWASP 9/10 covered, 1/10 partial
+  (ASI04) throughout, honestly not closed.
+
+## 2026-12-31 (12:13 PM PKT) — Async-safety epoch fence (v1.20.0)
+
+Picked by gap: kill-switch cancelled queued tasks and revoked
+tokens, but nothing fenced an in-flight tool call — its unredeemed
+execution authority and its late result both survived cancellation.
+Model panel: not consulted (detached run; API routes unverified,
+website panel needs Ahmad's Chrome) — labelled honestly, decision
+by evidence below.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| vHarness (arXiv:2612.20556, 13 Dec 2026; HF trending) | Async safety: mis-paired results burn tokens, unrevoked calls modify files after cancel; epoch fencing + single-use ActionCaps bound to approved arg bytes; 63/63 failure scenarios blocked, 440/846 (52.0%) historical bugs prevented, ~1 ms/turn | Whole feature design | Cancel that doesn't reach in-flight calls | Stdlib hashlib/secrets, offline, EN+اردو | "Cancel means cancel — even mid-flight" trust headline for clinic/commerce agents |
+| TMerge (arXiv:2612.14219, 9 Dec 2026) | Concurrent agents, one workspace: validated replay reuses model replies with unchanged input, re-executes cheap tool calls; 32% faster than serial, as correct as serial (40 task groups) | Later candidate: parallel-executor merge | Workspace contention/corruption | Replay cache feasible stdlib | Parallel speed without corruption story |
+| Failure Is Not a Score (arXiv:2612.42603, 26 Dec 2026) | Near-zero attack rate can mean attack never arrived (1/97 exposed vs 84/97 fixed); 85/140 provider faults still produced misleading scores; exposure-aware reporting proposed | Next candidate: score-admission guard | Broken runs counted as defence | Pure bookkeeping | Honest-numbers brand, measured proof |
+| Team Agents (arXiv:2612.42483, 26 Dec) + DeepMind execution-time oversight (22 Dec, via digests) | Approval/attribution state must survive across stages; execution-time check cut injection success ~3x, ~99% actions uninterrupted | Execution-time redeem gate | Plan-time-only approval | Local check, $0 | Enterprise-pattern governance, no bill |
+
+### Implemented this session (best feasible, tested)
+**Async-safety epoch fence** (`forwardforge/async_safety.py`, CLI
+`async-drill`/`async-report`, `cli eval` proof):
+- Per-task monotonic epoch; cancel/steer advances it, pairs every
+  pending/executing call with a cancellation marker, revokes every
+  unredeemed cap. Cancelled task refuses new calls until resume
+  (which advances epoch again — old authority never revives).
+- Single-use ActionCaps bound to task+call+tool+SHA-256 of exact
+  approved argument bytes+epoch (hash-only storage);
+  redeem_cap() immediately before OS execution fails closed on
+  altered arguments, stale epoch, revocation, replay (EN+اردو).
+- settle_call() pairs only in the live epoch; late results dropped
+  + recorded, never in history. Duplicate call ids/settles refused.
+- Version 1.19.0 -> **1.20.0** (VERSION, package, pyproject,
+  mobile, update-manifest.json); `RELEASE-NOTES-v1.20.0.md`
+  prepared; README updated; UPLOAD-PACK appended. PWA cache
+  versioned from VERSION (banner -> tap -> reload, approval-first),
+  Android updater asks first, desktop backup+rollback.
+- Tests: **232/232 pass** (222 baseline + 10 new
+  `tests/test_async_safety.py`). CLI smoke: async-drill passed,
+  eval async_safety all true, audit 9/10 covered 1/10 partial.
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: runtime fence, not formal verification; effects a
+  subprocess already had cannot be rolled back; host must route
+  execution/results through the gate.
+
+### Next candidate
+Exposure-aware score-admission guard (Failure Is Not a Score:
+admit a benchmark/eval score only with valid exposure + provider
+evidence), or TMerge-style validated replay for parallel executors,
+or optional cosign subprocess (ASI04 signature half). Pick by gap.
+
+### Status labels
+- Research: **live-read** today (sources above).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = cancel-that-actually-cancels trust
+  stack for productized agent services/clinic work, no earnings
+  claimed.

@@ -58,3 +58,31 @@ Ship step: scheduled GitHub window (dedup vs AhmadFarazKha repos first), then Li
 - Update pack: PWA banner (tap to reload), Android updater asks first,
   desktop backup+rollback; update-manifest.json 1.17.0, approval required.
 - Ship step: next scheduled GitHub window only; do not burst.
+
+## v1.18.0 pack (30 Dec 2026, session 2 — prepared, NOT uploaded)
+- Claim-support memory (write-time support sets; revocation withholds
+  only sole-supported claims, keeps other-supported; unsupported/
+  expired/superseded withheld EN+Urdu, never deleted); tests 213/213;
+  OWASP 9/10 covered, 1/10 partial. Release notes: RELEASE-NOTES-v1.18.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks first,
+  desktop backup+rollback; update-manifest.json 1.18.0, approval required.
+- Ship step: next scheduled GitHub window only; do not burst.
+
+## v1.19.0 pack (30 Dec 2026, session 3 — prepared, NOT uploaded)
+- Stale-descendant memory repair (certificate sets; correction stales
+  only dependent conclusions, keeps certificate-covered ones, repair
+  queue parents-first); tests 222/222; OWASP 9/10 covered, 1/10
+  partial. Release notes: RELEASE-NOTES-v1.19.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks first,
+  desktop backup+rollback; update-manifest.json 1.19.0, approval required.
+- Ship step: next scheduled GitHub window only; do not burst.
+
+## v1.20.0 pack (31 Dec 2026 — prepared, NOT uploaded)
+- Async-safety epoch fence (cancel/steer advances epoch, cancellation
+  markers pair in-flight calls, single-use ActionCaps bound to exact
+  approved argument bytes redeemed at execution time, late results
+  dropped); tests 232/232; OWASP 9/10 covered, 1/10 partial.
+  Release notes: RELEASE-NOTES-v1.20.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks first,
+  desktop backup+rollback; update-manifest.json 1.20.0, approval required.
+- Ship step: next scheduled GitHub window only; do not burst.
