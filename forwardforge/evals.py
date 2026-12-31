@@ -174,6 +174,26 @@ def run_evals():
                           _gd["approval_does_not_transfer"],
                       "readonly_untrusted_allowed":
                           _gd["readonly_untrusted_allowed"]}
+    from .memory_support import memory_support_drill as _mem_drill
+    _md = _mem_drill()
+    memory_support = {"drill_passed": _md["passed"],
+                      "no_over_retention": _md["no_over_retention"],
+                      "no_over_redaction": _md["no_over_redaction"],
+                      "unsupported_withheld":
+                          _md["unsupported_withheld"]}
+    from .memory_repair import memory_repair_drill as _rep_drill
+    _rd = _rep_drill()
+    memory_repair = {"drill_passed": _rd["passed"],
+                     "stale_exact": _rd["stale_exact"],
+                     "kept_by_certificate": _rd["kept_by_certificate"],
+                     "queue_parents_first": _rd["queue_parents_first"]}
+    from .async_safety import async_safety_drill as _async_drill
+    _xd = _async_drill()
+    async_safety = {"drill_passed": _xd["passed"],
+                    "redeem_after_cancel_refused":
+                        _xd["redeem_after_cancel_refused"],
+                    "late_result_dropped": _xd["late_result_dropped"],
+                    "cap_replay_refused": _xd["cap_replay_refused"]}
     vis = eval_vision(60)
     return {"plan_valid": f"{plan_ok}/{len(TASKS)}", "approval_gate_enforced": gate_ok,
             "end_to_end_completed": e2e_ok, "crash_resume_completed": resume_ok,
@@ -191,4 +211,7 @@ def run_evals():
             "policy_steering": policy_steering,
             "provenance": provenance,
             "argument_taint": argument_taint,
+            "memory_support": memory_support,
+            "memory_repair": memory_repair,
+            "async_safety": async_safety,
             "workspace_files": files, "vision": vis}

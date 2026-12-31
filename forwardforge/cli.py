@@ -33,7 +33,7 @@ def main(argv=None):
     kf.add_argument("--level", default="kill",
                     choices=["pause", "stop", "kill"])
     kf.add_argument("--reason", default="operator stop")
-    sub.add_parser("kill-report"); sub.add_parser("kill-drill"); sub.add_parser("canary-drill"); sub.add_parser("canary-report"); sub.add_parser("artifact-drill"); sub.add_parser("artifact-report"); sub.add_parser("policy-drill"); sub.add_parser("policy-report"); sub.add_parser("provenance-drill"); sub.add_parser("provenance-report"); sub.add_parser("argument-drill"); sub.add_parser("argument-report")
+    sub.add_parser("kill-report"); sub.add_parser("kill-drill"); sub.add_parser("canary-drill"); sub.add_parser("canary-report"); sub.add_parser("artifact-drill"); sub.add_parser("artifact-report"); sub.add_parser("policy-drill"); sub.add_parser("policy-report"); sub.add_parser("provenance-drill"); sub.add_parser("provenance-report"); sub.add_parser("argument-drill"); sub.add_parser("argument-report"); sub.add_parser("memory-drill"); sub.add_parser("memory-report"); sub.add_parser("repair-drill"); sub.add_parser("repair-report"); sub.add_parser("async-drill"); sub.add_parser("async-report")
     pa = sub.add_parser("pin-artifact"); pa.add_argument("name"); pa.add_argument("version"); pa.add_argument("digest")
     pa.add_argument("--kind", default="mcp_server"); pa.add_argument("--source", default="")
     re_ = sub.add_parser("rearm"); re_.add_argument("agent", nargs="?")
@@ -227,6 +227,25 @@ def main(argv=None):
                                      default_argument_policy)
         out = (argument_taint_drill() if a.cmd == "argument-drill"
                else default_argument_policy().report())
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("memory-drill", "memory-report"):
+        from .memory_support import (ClaimSupportMemory,
+                                     memory_support_drill)
+        out = (memory_support_drill() if a.cmd == "memory-drill"
+               else ClaimSupportMemory(
+                   ff.home / "claim-memory.json").audit())
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("repair-drill", "repair-report"):
+        from .memory_repair import MemoryRepair, memory_repair_drill
+        out = (memory_repair_drill() if a.cmd == "repair-drill"
+               else MemoryRepair(
+                   ff.home / "memory-repair.json").audit())
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("async-drill", "async-report"):
+        from .async_safety import AsyncSafety, async_safety_drill
+        out = (async_safety_drill() if a.cmd == "async-drill"
+               else AsyncSafety(
+                   ff.home / "async-safety.json").audit())
         print(json.dumps(out, indent=2, ensure_ascii=False))
     elif a.cmd == "audit":
         from .owasp_audit import owasp_audit
