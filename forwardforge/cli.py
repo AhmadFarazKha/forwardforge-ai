@@ -33,7 +33,7 @@ def main(argv=None):
     kf.add_argument("--level", default="kill",
                     choices=["pause", "stop", "kill"])
     kf.add_argument("--reason", default="operator stop")
-    sub.add_parser("kill-report"); sub.add_parser("kill-drill"); sub.add_parser("canary-drill"); sub.add_parser("canary-report"); sub.add_parser("artifact-drill"); sub.add_parser("artifact-report"); sub.add_parser("policy-drill"); sub.add_parser("policy-report"); sub.add_parser("provenance-drill"); sub.add_parser("provenance-report"); sub.add_parser("argument-drill"); sub.add_parser("argument-report"); sub.add_parser("memory-drill"); sub.add_parser("memory-report"); sub.add_parser("repair-drill"); sub.add_parser("repair-report"); sub.add_parser("async-drill"); sub.add_parser("async-report")
+    sub.add_parser("kill-report"); sub.add_parser("kill-drill"); sub.add_parser("canary-drill"); sub.add_parser("canary-report"); sub.add_parser("artifact-drill"); sub.add_parser("artifact-report"); sub.add_parser("policy-drill"); sub.add_parser("policy-report"); sub.add_parser("provenance-drill"); sub.add_parser("provenance-report"); sub.add_parser("argument-drill"); sub.add_parser("argument-report"); sub.add_parser("memory-drill"); sub.add_parser("memory-report"); sub.add_parser("repair-drill"); sub.add_parser("repair-report"); sub.add_parser("async-drill"); sub.add_parser("async-report"); sub.add_parser("score-drill"); sub.add_parser("score-report"); sub.add_parser("replay-drill"); sub.add_parser("replay-report")
     pa = sub.add_parser("pin-artifact"); pa.add_argument("name"); pa.add_argument("version"); pa.add_argument("digest")
     pa.add_argument("--kind", default="mcp_server"); pa.add_argument("--source", default="")
     re_ = sub.add_parser("rearm"); re_.add_argument("agent", nargs="?")
@@ -246,6 +246,18 @@ def main(argv=None):
         out = (async_safety_drill() if a.cmd == "async-drill"
                else AsyncSafety(
                    ff.home / "async-safety.json").audit())
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("score-drill", "score-report"):
+        from .score_admission import ScoreAdmission, score_admission_drill
+        out = (score_admission_drill() if a.cmd == "score-drill"
+               else ScoreAdmission(
+                   ff.home / "score-admission.json").audit())
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("replay-drill", "replay-report"):
+        from .validated_replay import ValidatedReplay, validated_replay_drill
+        out = (validated_replay_drill() if a.cmd == "replay-drill"
+               else ValidatedReplay(
+                   ff.home / "validated-replay.json").audit())
         print(json.dumps(out, indent=2, ensure_ascii=False))
     elif a.cmd == "audit":
         from .owasp_audit import owasp_audit

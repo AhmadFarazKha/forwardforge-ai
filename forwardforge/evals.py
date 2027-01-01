@@ -194,6 +194,24 @@ def run_evals():
                         _xd["redeem_after_cancel_refused"],
                     "late_result_dropped": _xd["late_result_dropped"],
                     "cap_replay_refused": _xd["cap_replay_refused"]}
+    from .score_admission import score_admission_drill as _score_drill
+    _sd = _score_drill()
+    score_admission = {"drill_passed": _sd["passed"],
+                       "unexposed_attack_withheld":
+                           _sd["unexposed_attack_withheld"],
+                       "provider_fault_withheld":
+                           _sd["provider_fault_withheld"],
+                       "withheld_never_scored":
+                           _sd["withheld_never_scored"]}
+    from .validated_replay import validated_replay_drill as _replay_drill
+    _vd = _replay_drill()
+    validated_replay = {"drill_passed": _vd["passed"],
+                        "full_reuse_when_identical":
+                            _vd["full_reuse_when_identical"],
+                        "divergence_forces_fresh_from_there":
+                            _vd["divergence_forces_fresh_from_there"],
+                        "external_effect_never_auto_replayed":
+                            _vd["external_effect_never_auto_replayed"]}
     vis = eval_vision(60)
     return {"plan_valid": f"{plan_ok}/{len(TASKS)}", "approval_gate_enforced": gate_ok,
             "end_to_end_completed": e2e_ok, "crash_resume_completed": resume_ok,
@@ -214,4 +232,6 @@ def run_evals():
             "memory_support": memory_support,
             "memory_repair": memory_repair,
             "async_safety": async_safety,
+            "score_admission": score_admission,
+            "validated_replay": validated_replay,
             "workspace_files": files, "vision": vis}
