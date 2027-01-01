@@ -1012,3 +1012,122 @@ or optional cosign subprocess (ASI04 signature half). Pick by gap.
 - Revenue: $0 spent; angle = cancel-that-actually-cancels trust
   stack for productized agent services/clinic work, no earnings
   claimed.
+
+## 2026-12-31 (4:48 PM PKT, session 2 of 3) — Exposure-aware score-admission guard (v1.21.0)
+
+Picked by gap: morning session's named next candidate. Different
+websites than session 1 (no arXiv/Hugging Face primary): Refivu /
+Science Underway / Benchmark Radar explainers, Papers With Code
+indexes, official Anthropic/OpenAI blogs, independent GitHub/PyPI
+harnesses. Model panel: not consulted (detached run; API routes
+unverified, website panel needs Ahmad's Chrome) — labelled honestly.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| "Failure Is Not a Score" via Refivu/Science Underway/Benchmark Radar (26 Dec 2026) | Defence looked ~perfect while injection reached agent 1/97 (fixed 84/97, blocks 45/54, utility 6->66/5->58); 85/140 unresolved provider faults still scored | Whole feature design | Broken runs counted as defence/capability | Stdlib bookkeeping, offline, EN+اردو | "Our numbers only count runs that actually ran" honest-proof headline |
+| OpenAI official blog, separating signal from noise | ~30% SWE-Bench Pro tasks broken (249/731 human-flagged): over-strict/underspecified/low-coverage/misleading | Grader-validity evidence field | Scores misrank models | Fail-closed field | Enterprise-pattern eval honesty, $0 |
+| Anthropic official blog (Opus 4.5) | Legitimate unanticipated solution scored failure (tau2-bench) | Grader validity not assumed | Grader defects punish correct work | Same | Buyer-recognised vocabulary |
+| Papers With Code indexes + EvalKit/Agentic-AI-Eval-Harness (independent) | CIs, held-out exposure scans, failure localization, hash-pinned cases | Withheld-reason histogram, exposure rate | Single headline number hides faults | Local ledger | FDE proof-of-work story |
+
+### Implemented this session (best feasible, tested)
+**Exposure-aware score-admission guard**
+(`forwardforge/score_admission.py`, CLI `score-drill`/`score-report`,
+`cli eval` proof):
+- Admit only with valid evidence: provider ok + no unresolved fault,
+  served==expected model, task delivered, tools delivered when
+  needed, attack demonstrably exposed, >=1 turn, grader valid.
+  Missing evidence fail-closed. Withheld runs counted + reason
+  histogram (EN+اردو), never converted to 0%/perfect; no admitted
+  attacks => attack rate null, not fake zero.
+- Aggregate: utility over admitted benign, attack success over
+  admitted exposed, exposure rate + low-exposure warning. Duplicate
+  run ids refused, JSON persistence.
+- Version 1.20.0 -> **1.21.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.21.0.md` prepared; README
+  updated; UPLOAD-PACK appended. PWA cache versioned from VERSION
+  (banner -> tap -> reload, approval-first), Android updater asks
+  first, desktop backup+rollback.
+- Tests: **243/243 pass** (232 baseline + 11 new
+  `tests/test_score_admission.py`). CLI smoke: score-drill passed,
+  eval score_admission all true, audit 9/10 covered 1/10 partial,
+  version/update-check report 1.21.0 approval-first.
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: evidence harness-recorded; fabricated fields outside
+  guard.
+
+### Next candidate
+TMerge-style validated replay for parallel executors, or optional
+cosign subprocess (ASI04 signature half), or change-detection
+watchers for facts. Pick by gap.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct from
+  morning session 1).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = honest-numbers trust stack for
+  productized agent services/clinic work, no earnings claimed.
+
+## 2026-12-31 (9:05 PM PKT, session 3 of 3) — Validated-replay merge planner (v1.22.0)
+
+Picked by gap: session 2's named next candidate (TMerge-style
+validated replay). Different websites than sessions 1-2 (no arXiv/HF
+primary, no Refivu/PwC/Anthropic/OpenAI): WukLab MLSys blog,
+PaperPeel, Kurate, AiFetchly, Sigstore official docs. Model panel:
+not consulted (detached run; API routes unverified, website panel
+needs Ahmad's Chrome) — labelled honestly, decision by evidence.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| TMerge via WukLab MLSys blog + PaperPeel (9 Dec 2026) | Validated replay: re-run cheap tool calls on latest head, reuse model reply only when rebuilt input identical, fresh calls from first divergence; 32% faster than serial, 42% vs OCC, as correct as serial (40 groups, 5 benchmarks); file merge ~65% pass, LLM merge slower/86% | Whole feature design | Parallel agents corrupting one workspace, or serial slowness | Stdlib hashlib, offline, EN+اردو | "Parallel agents, serial truth, no double model bill" FDE headline |
+| Kurate critical review of TMerge | Exact-match reuse brittle (timestamps/screenshots); needs TClone forking substrate; undeclared external effects outside guarantee; 9% cost overhead | External-effect block + honest limit | Blind auto-replay of emails/payments | Fail-closed block | Trust: side effects never replayed |
+| AiFetchly TMerge guide | Early invalidation cuts 16-20% latency on calendar/CRM workloads; model calls 7-247x slower than tools | early_invalidation() | Branch finishing on stale facts | Pure set overlap | Speed story with numbers |
+| Sigstore official docs (cosign verify-blob, bundles) | Offline verification needs bundle + trusted root + expected identity carried in advance; trust never inferred | Next candidate confirmed (ASI04) | Hash-only pinning without signer identity | Optional subprocess later, $0 | Enterprise supply-chain vocabulary |
+
+### Implemented this session (best feasible, tested)
+**Validated-replay merge planner**
+(`forwardforge/validated_replay.py`, CLI `replay-drill`/`replay-report`,
+`cli eval` proof):
+- plan_merge(): tool steps re-execute on head; model replies reused
+  only while rebuilt SHA-256 request fingerprint is byte-identical;
+  first divergence (or missing fingerprint, fail-closed) forces
+  fresh calls from there — later matches never revive reuse.
+  External-effect tools (email/payment/publish/...) block the plan
+  for human approval, never auto-replayed. Duplicate step ids and
+  unknown kinds refused; reuse rate + counts reported EN+اردو;
+  JSON ledger persistence.
+- early_invalidation(): committed write touching branch reads flags
+  the branch stale immediately (start replay now).
+- Version 1.21.0 -> **1.22.0** (VERSION, package, pyproject, mobile,
+  update-manifest.json); `RELEASE-NOTES-v1.22.0.md` prepared; README
+  updated; UPLOAD-PACK appended. PWA cache versioned from VERSION
+  (banner -> tap -> reload, approval-first), Android updater asks
+  first, desktop backup+rollback.
+- Tests: **255/255 pass** (243 baseline + 12 new
+  `tests/test_validated_replay.py`). CLI smoke: replay-drill passed,
+  version 1.22.0; update-check GitHub 403 (rate limit, reported
+  honestly, approval-first mechanics unchanged).
+- Free mode untouched: no network, no key, approval gate unchanged.
+  Honest limit: merge plan + evidence ledger, not a forking
+  substrate; host re-executes tools and supplies fingerprints.
+
+### Next candidate
+Optional cosign subprocess verification (ASI04 signature half,
+Sigstore bundle + expected identity, fail-closed when cosign
+absent), or change-detection watchers for facts. Pick by gap.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct
+  from sessions 1-2).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only).
+- Revenue: $0 spent; angle = parallel-agent merge trust + saved
+  model calls for productized agent services/clinic work, no
+  earnings claimed.
+- Day total (31 Dec, 3/3 sessions): v1.20.0 async-safety epoch
+  fence -> v1.21.0 exposure-aware score-admission -> v1.22.0
+  validated-replay merge planner; tests 222 -> 232 -> 243 -> 255;
+  OWASP 9/10 covered, 1/10 partial (ASI04) throughout, honestly
+  not closed. Nothing uploaded outside scheduled windows.

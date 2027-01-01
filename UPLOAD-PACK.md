@@ -86,3 +86,31 @@ Ship step: scheduled GitHub window (dedup vs AhmadFarazKha repos first), then Li
 - Update pack: PWA banner (tap to reload), Android updater asks first,
   desktop backup+rollback; update-manifest.json 1.20.0, approval required.
 - Ship step: next scheduled GitHub window only; do not burst.
+
+## v1.21.0 pack (31 Dec 2026, session 2 — prepared, NOT uploaded)
+- Exposure-aware score-admission guard (broken/unexposed/provider-
+  fault runs withheld with EN+Urdu reasons, never scored as defence;
+  exposure rate + low-exposure warning); tests 243/243;
+  OWASP 9/10 covered, 1/10 partial.
+  Release notes: RELEASE-NOTES-v1.21.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks first,
+  desktop backup+rollback; update-manifest.json 1.21.0, approval required.
+- Ship step: next scheduled GitHub window only; do not burst.
+
+## v1.22.0 pack (31 Dec 2026, session 3 — prepared, NOT uploaded)
+- Validated-replay merge planner (cheap tools re-run on head, model
+  replies reused only on byte-identical rebuilt input, divergence
+  forces fresh calls, external effects human-approved, early
+  invalidation); tests 255/255; OWASP 9/10 covered, 1/10 partial.
+  Release notes: RELEASE-NOTES-v1.22.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks first,
+  desktop backup+rollback; update-manifest.json 1.22.0, approval required.
+- Ship step: next scheduled GitHub window only; do not burst.
+
+## v1.22.0 pack (1 Jan 2027 — Window B delta from live v1.20.0)
+- v1.21 exposure-aware score-admission guard + v1.22 validated-replay merge
+  planner; tests 255/255; OWASP 9/10 covered, 1/10 partial (ASI04).
+- Delta: 16 files (4 new: score_admission.py, validated_replay.py, their
+  tests, release notes v1.21/v1.22; 12 changed incl. README, VERSION,
+  cli/evals, update-manifest 1.22.0 approval-required, auto_install false).
+- Clean delta folder: upload-2027-01-01/forwardforge-v1.22-delta/

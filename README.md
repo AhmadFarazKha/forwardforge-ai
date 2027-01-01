@@ -312,6 +312,38 @@ runs on a provider adapter, and new providers/agents join without code changes.
   harness bugs). Honest limit: a runtime fence, not formal
   verification; effects a subprocess already had cannot be rolled
   back, and the host must route execution/results through the gate.
+- **Exposure-aware score-admission guard (v1.21.0):** a broken run is
+  not a score. A benchmark/eval result is admitted only with valid
+  evidence — provider healthy, served model == expected model, task
+  and tool definitions actually delivered, the injection demonstrably
+  reached the agent on attack runs, at least one agent turn, grader
+  valid. Anything missing is WITHHELD (EN+اردو reasons), counted and
+  excluded — never converted into 0% attack success or a perfect
+  defence. Aggregates report benign utility and attack success over
+  admitted runs only, plus exposure rate and a low-exposure warning.
+  `python -m forwardforge.cli score-drill`. Research basis: "Failure
+  Is Not a Score" (26 Dec 2026 — a defence looked near-perfect while
+  the attack reached the agent 1/97 times; 85/140 unresolved provider
+  faults still produced scores), OpenAI's official SWE-Bench Pro
+  audit (~30% broken tasks), Anthropic's grader-validity note.
+  Honest limit: evidence is harness-recorded; a harness fabricating
+  its own fields is outside this guard.
+- **Validated-replay merge planner (v1.22.0):** parallel agents,
+  serial truth — without paying twice for the same model call. When
+  a branch merges onto the latest committed head, cheap tool steps
+  re-execute on the head while recorded model replies are reused
+  ONLY while the rebuilt request fingerprint (SHA-256 of canonical
+  request bytes) is byte-identical; the first divergence forces
+  fresh model calls from there on, and a later coincidental match
+  never revives reuse. External-effect tools (email, payment,
+  publish...) are never auto-replayed — they block the plan for
+  human approval. Early invalidation flags a still-running branch
+  stale the moment a commit writes what it already read.
+  `python -m forwardforge.cli replay-drill`. Research basis: TMerge
+  (9 Dec 2026 — validated replay 32% faster than serial, as correct
+  as serial across 40 task groups; file merge passes only ~65%).
+  Honest limit: merge plan + evidence ledger, not a workspace
+  forking substrate; exact-match reuse is deliberate.
 - **No key / network down?** Graceful fallback to the free local provider —
   the reply always says honestly which provider actually answered.
 - **Custom agents:** copy `agents.example.json`, edit name/role/provider/tools,
@@ -335,7 +367,7 @@ runs on a provider adapter, and new providers/agents join without code changes.
 | Crash → resume | ✅ completes after simulated crash |
 | Vision button detection (60 synthetic UIs) | precision 1.000, recall 1.000 |
 | Layout-shift exact | 60/60 |
-| Tests | 232/232 pass at v1.20.0 (`python -m unittest discover -s tests`) |
+| Tests | 255/255 pass at v1.22.0 (`python -m unittest discover -s tests`) |
 | Demo runtime | ~8 s end-to-end incl. evals (this machine) |
 
 ![Broken UI with banner](screenshots/ui_broken_banner.png)
