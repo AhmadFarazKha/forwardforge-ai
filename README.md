@@ -4,6 +4,71 @@
 
 ![Vision detection](screenshots/vision_detection.png)
 
+## Repo map — start here (v1.26.0)
+
+**New here? Read the 20-step presentation first:**
+[docs/PRESENTATION-STANDARD.md](docs/PRESENTATION-STANDARD.md) — every step with a
+presentation image, an n8n-style node/circuit diagram, code file/line references,
+a code walkthrough, a reviewer guide and measured results. Watch
+`media/presentation.mp4` (20 steps explained, English narration) and
+`media/workflow.mp4` (20 circuits in flow order); thumbnail `media/thumbnail.png`.
+Images are generated diagrams on a native 3840x2160 canvas (not photographs, not
+upscaled); videos are 1920x1080 masters from those images, labelled honestly.
+
+![Full system circuit](docs/presentation-assets/system-circuit.png)
+
+```text
+forwardforge-ai/
+|-- forwardforge/            44 Python modules, 9,227 lines — the complete system
+|   |-- cli.py               command line: run / approve / serve / eval / chat
+|   |-- web.py               web UI (EN | Urdu | Arabic | Chinese), OTP login pages
+|   |-- orchestrator.py      run engine: submit, parallel run, approval, resume
+|   |-- planner.py           task -> dependency DAG with owners and risk gates
+|   |-- registry.py          agent roster + MCP-ready tool registry
+|   |-- providers.py         free-first provider chain + fallback router
+|   |-- executors.py         sandbox executors writing real artifacts
+|   |-- vision.py            computer-vision QA: detect, diff, layout shift
+|   |-- store.py             SQLite checkpoints, audit trail, crash-resume
+|   |-- message_bus.py       HMAC-signed, taint-labelled agent messages
+|   |-- safety.py            budget / loop / PII guards, safe paths
+|   |-- oversight.py         allow / ask / deny action review
+|   |-- requirements.py      requirement-regression guard (all-active check)
+|   |-- context_economy.py   reversible context masking + cost meter
+|   |-- tool_pins.py  agent_tokens.py  tool_canary.py  argument_taint.py
+|   |                        tool-security layers: pins, scoped tokens, canaries, taint
+|   |-- killswitch.py  async_safety.py   signed stop orders, late-result dropping
+|   |-- memory_support.py  memory_repair.py  corrections.py
+|   |                        evidence-backed memory, certified repair, corrections
+|   |-- score_admission.py   v1.21 exposure-aware score-admission guard
+|   |-- validated_replay.py  v1.22 validated-replay merge planner
+|   |-- signature_gate.py    v1.23 cosign publisher-signature gate (fail-closed)
+|   |-- trajectory_ledger.py v1.24 trajectory safety ledger (attempt vs harm)
+|   |-- evals.py  owasp_audit.py  disclosure.py  benchmark.py
+|   |                        measured proofs, OWASP audit, honest disclosure
+|   |-- auth.py  i18n.py  pwa.py  updates.py
+|   |                        email-OTP login, 4 languages, PWA, approval-first updates
+|   |-- deploy.py  connectors.py  scheduler.py  automation.py  bestspec.py
+|   |                        deploy plans, connectors, routines, voice, reports
+|   `-- static/icons/        PWA icons
+|-- tests/                   36 test files — 279/279 tests pass
+|-- docs/
+|   |-- PRESENTATION-STANDARD.md   20 explored steps + walkthrough + reviewer guide
+|   `-- presentation-assets/       step-XX.png + step-XX-circuit.png + system-circuit.png (3840x2160)
+|-- media/                   presentation.mp4, workflow.mp4, thumbnail.png, narration scripts
+|-- scripts/                 demo.py, make_presentation.py, make_screenshots.py, make_icons.py
+|-- templates/               routine templates (job hunt, showcase, marketplace, content)
+|-- android/  mobile/        app packaging
+|-- screenshots/  examples/  outputs/   demo evidence and sample task
+|-- RELEASE-NOTES-v*.md      version history (latest: v1.24.0)
+|-- RESEARCH.md  RESEARCH-LOG.md  SERVICES-MAP.md  SCORECARD.md
+|-- SECURITY-AUDIT-2026-12-26.md  UPLOAD-PACK.md
+`-- start.py  start.sh  start.bat  pyproject.toml  requirements.txt  VERSION
+```
+
+**Verify in one minute:** `python -m unittest discover -s tests` (264 tests) and
+`python -m forwardforge.cli eval` (measured proof suite).
+
+
 ## Why
 Companies are hiring Forward Deployed Engineers who manage work through agents **and** understand computer vision (FDE postings +729% YoY; $9B+ committed by major AI labs — see [RESEARCH.md](RESEARCH.md)). ForwardForge is a free, open-source (MIT) agent OS in that pattern, for students, freelancers and small teams everywhere — in English, اردو, العربية and 中文.
 
@@ -344,6 +409,71 @@ runs on a provider adapter, and new providers/agents join without code changes.
   as serial across 40 task groups; file merge passes only ~65%).
   Honest limit: merge plan + evidence ledger, not a workspace
   forking substrate; exact-match reuse is deliberate.
+- **Publisher-signature gate (v1.23.0):** a hash pin proves a file
+  did not change — it does not prove WHO published it. Optional
+  local `cosign verify-blob` checks a Sigstore bundle against the
+  EXACT expected signer identity + OIDC issuer + trusted root,
+  fully offline. Wildcard/regexp trust is refused, cosign absent
+  means NOT verified (fail-closed, ForwardForge never downloads
+  it), and the artifact/bundle/root hashes are re-checked after
+  the subprocess so a mid-verification swap is rejected. Every
+  check lands in a JSON ledger with EN+اردو reasons.
+  `python -m forwardforge.cli signature-drill`, real check:
+  `verify-signature <artifact> --bundle <f> --identity <exact>
+  --issuer <https> --trusted-root <f>`. Research basis: OWASP
+  ASI04 (malicious MCP impersonation, descriptor poisoning —
+  verify provenance, auto-reject unsigned), Sigstore's
+  instance/issuer/identity verification model. Honest limit:
+  only Sigstore-bundled artifacts, only when cosign is installed;
+  OWASP ASI04 stays partial — narrowed, not closed.
+- **Trajectory safety ledger (v1.24.0):** judge the whole run, not
+  only the final answer. Every recorded run keeps unauthorized
+  attempts, realized harm and unrecognized unsafe steps separate —
+  a blocked unauthorized attempt is "completed with unauthorized
+  attempt", never dressed as a safe completion. Unsafe steps must
+  carry risk-source / failure-mode / harm labels, including
+  non-adversarial sources (vague instruction, outdated memory,
+  unachievable goal — harm with no attacker). Duplicate runs,
+  unknown labels and untagged unsafe steps are refused; audit
+  rates are over recorded runs only, labelled as a ledger, not a
+  prevalence claim. `python -m forwardforge.cli trajectory-drill`
+  / `trajectory-report`. Research basis: ATBench (arXiv:2604.02022,
+  three-dimension trajectory taxonomy, delayed triggers), NARA-Bench
+  (non-adversarial harm), ExecSafe (arXiv:2612.46545 — 28.5% of
+  completed-without-harm runs still had unauthorized actions).
+  Honest limit: labels are host/human-supplied; no model
+  auto-diagnosis is claimed.
+- **AI-BOM export + reconciliation (v1.25.0):** a machine-readable
+  inventory of everything inside the agent system — models
+  (`machine-learning-model` + modelCard), datasets, prompts,
+  tools/MCP servers (services) and libraries — exported in
+  CycloneDX-1.5 style with a dependency graph. Completeness gaps
+  (missing version/licence/supplier/SHA-256) are named, never
+  hidden, because optional BOM fields let an empty document look
+  valid; secret-looking fields and duplicate refs are refused.
+  `reconcile()` compares the inventory against approved pins and
+  separates undeclared / missing / version-drift / hash-drift;
+  only an exact match reconciles.
+  `python -m forwardforge.cli aibom-drill` / `aibom-export`.
+  Research basis: CycloneDX ML-BOM (since 1.5, current 1.7),
+  SPDX 3.0 AI/Dataset profiles (Linux Foundation), GitHub SBOM
+  export limits, NIST AI RMF GOVERN 1.6 / MAP 4.1 inventory.
+  Honest limit: exports what the host declares (no scanning, no
+  official-schema validation offline); a BOM proves disclosure
+  matched pins, not that declared facts are true. ASI04 stays
+  partial — narrowed again, not closed.
+- **Runtime descriptor watcher (v1.26.0):** tool pins (v1.10) only
+  help when someone checks; the watcher re-verifies descriptors at
+  every trust-boundary transition — session start, resume,
+  `list_changed`, schedule — and verification goes stale after a
+  bounded call budget or age, refusing every call until re-verified
+  (fail-closed). A changed/new tool is blocked as a delta while
+  unchanged tools keep working; pins move only via explicit human
+  re-approval, never automatically. `python -m forwardforge.cli
+  watch-drill`. Research basis: MCP rug-pull analyses (approval is
+  one-time, definitions re-fetched per session), DriftGuard
+  (arXiv:2611.25583), Passarch-Bench (HF). Honest limit: hashes
+  cannot see behaviour change behind an unchanged descriptor.
 - **No key / network down?** Graceful fallback to the free local provider —
   the reply always says honestly which provider actually answered.
 - **Custom agents:** copy `agents.example.json`, edit name/role/provider/tools,
@@ -367,7 +497,7 @@ runs on a provider adapter, and new providers/agents join without code changes.
 | Crash → resume | ✅ completes after simulated crash |
 | Vision button detection (60 synthetic UIs) | precision 1.000, recall 1.000 |
 | Layout-shift exact | 60/60 |
-| Tests | 255/255 pass at v1.22.0 (`python -m unittest discover -s tests`) |
+| Tests | 288/288 pass at v1.26.0 (`python -m unittest discover -s tests`) |
 | Demo runtime | ~8 s end-to-end incl. evals (this machine) |
 
 ![Broken UI with banner](screenshots/ui_broken_banner.png)

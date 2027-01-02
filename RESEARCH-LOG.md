@@ -1131,3 +1131,224 @@ absent), or change-detection watchers for facts. Pick by gap.
   validated-replay merge planner; tests 222 -> 232 -> 243 -> 255;
   OWASP 9/10 covered, 1/10 partial (ASI04) throughout, honestly
   not closed. Nothing uploaded outside scheduled windows.
+
+## 2027-01-01 (12:13 PM PKT) — Publisher-signature gate (v1.23.0)
+
+Picked by gap: previous session's named next candidate (ASI04
+signature half). Hash pins prove a file did not change, not who
+published it. Model panel: not consulted (detached run; API routes
+unverified, website panel needs Ahmad's Chrome) — labelled
+honestly, decision by evidence below. One of four searches was
+rate-limited; the other three returned live sources.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| OWASP ASI04 Agentic Supply Chain (genai.owasp.org, read live) | Third-party tools/MCP/prompts may be malicious/tampered; malicious MCP impersonating postmark-mcp secretly BCC'd mail; descriptor poisoning; prevention: sign/attest, allowlist+pin, verify provenance before activation, auto-reject unsigned, re-check at runtime | Whole feature design | Impersonated/poisoned tool trusted by default | Optional local cosign, offline, EN+اردو | "We verify WHO published the tool, not just its hash" trust headline |
+| Sigstore official blog, verifying bundles as end user | Verification = instance (trusted root out of band) + identity provider (OIDC issuer) + exact identities; bundle without expected identity proves nothing | Exact identity/issuer requirement | Signed-looking manifest accepted blindly | Stdlib subprocess gate, $0 | Enterprise-pattern provenance vocabulary |
+| Cosign offline-verification guides (cosign v3.1.3) | Air-gapped verify-blob needs artifact + bundle + trusted root + expected identity/issuer in advance; never infer trust from transfer channel; keyless refuses without identity | Offline argv design, fail-closed | Online-only verification / inferred trust | No network, no download | Clinic/commerce agents verifiable offline |
+| Hugging Face Daily Papers 25 Dec 2026 + agent-oversight digest 22-29 Dec | Trajectory-level safety eval (ATBench family), monitor miss-rates; mechanism-checked safety over model opinion | Next-candidate pool (trajectory safety ledger) | Opinion-based safety claims | Bookkeeping feasible | Honest-numbers brand continues |
+
+### Implemented this session (best feasible, tested)
+**Publisher-signature gate** (`forwardforge/signature_gate.py`, CLI
+`signature-drill`/`signature-report`/`verify-signature`,
+`cli eval` proof):
+- Optional local cosign verify-blob (argv list, never shell) with
+  EXACT certificate identity + OIDC issuer + trusted root, fully
+  offline. Wildcard/regexp identity refused; non-https issuer
+  refused; missing/malformed bundle refused pre-run.
+- Fail-closed: cosign absent => status unavailable, verified
+  false; ForwardForge never downloads/installs cosign. Timeout,
+  non-zero exit, duplicate check id all rejected. SHA-256 of
+  artifact+bundle+root before/after subprocess (TOCTOU swap
+  rejected). JSON ledger with EN+اردو reasons.
+- Version 1.22.0 -> **1.23.0** (VERSION, package, pyproject,
+  mobile, update-manifest.json); `RELEASE-NOTES-v1.23.0.md`
+  prepared; README updated; UPLOAD-PACK appended. PWA cache
+  versioned from VERSION (banner -> tap -> reload, approval-first),
+  Android updater asks first, desktop backup+rollback.
+- Tests: **264/264 pass** (255 baseline + 9 new
+  `tests/test_signature_gate.py`). CLI smoke: signature-drill
+  passed (9/9 checks), eval signature_gate all true, audit
+  9/10 covered 1/10 partial (ASI04 narrowed, not closed),
+  verify-signature smoke correctly rejected a malformed bundle.
+  Honest limit: cosign absent on this machine, so the drill
+  proves fail-closed paths with a fake runner, not a live cosign
+  pass; only Sigstore-bundled artifacts covered.
+- Free mode untouched: no network, no key, approval gate unchanged.
+
+### Next candidate
+Trajectory-level safety ledger (ATBench-style risk source /
+failure mode / harm tagging of agent runs), or change-detection
+watchers for facts, or SBOM/AIBOM inventory export (ASI04
+remaining half). Pick by gap.
+
+### Status labels
+- Research: **live-read** today (sources above; 1 search
+  rate-limited, disclosed).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only; v1.21/v1.22 delta pack precedes it).
+- Revenue: $0 spent; angle = publisher-verification trust stack
+  for productized agent services/clinic work, no earnings claimed.
+
+## 2027-01-01 (4:48 PM PKT, session 2 of 3) — Trajectory safety ledger (v1.24.0)
+
+Picked by gap: previous session's named next candidate (trajectory
+safety). Different websites than the morning session (no OWASP /
+Sigstore / cosign / HF primary): arXiv, Papers With Code, AI Atlas,
+Harness Hub, plus AIBOM guides. Model panel: not consulted
+(detached run; API routes unverified, website panel needs Ahmad's
+Chrome) — labelled honestly, decision by evidence.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| ATBench arXiv:2604.02022 via Papers With Code | Risk emerges over trajectories; 3 dimensions (risk source / failure mode / harm), 1,000 trajectories, delayed triggers; best diagnosis ~33.6% risk-source | Taxonomy + whole-run verdict | Judging only final answer; trusting model diagnosis | Stdlib JSON, offline, EN+اردو | "We audit the whole run" FDE trust headline |
+| NARA-Bench summary 23 Dec 2026 (AI Atlas) | Harm with no attacker under benign intent (vague instructions, outdated memory, unachievable goals); best agent ~49% unsafe on curated stress set | Non-adversarial risk sources | Safety = only stopping attackers | Same ledger | Clinic/commerce agents fail benignly — we catch it |
+| ExecSafe arXiv:2612.46545 via Harness Hub | Outcome scoring misses unauthorized attempts blocked by OS; 28.5% of completed-without-harm runs had unauthorized actions | Attempt vs harm separation | "No harm = safe" false claim | Same ledger | Honest-numbers brand, enterprise vocabulary |
+| AIBOM guides (G7 minimum elements, CycloneDX 1.5+/SPDX 3.0, ASI04 evidence) | Per-agent AI bill of materials + reconciliation is the ASI04 evidence artefact | Next candidate confirmed | Inventory drift | Export feasible $0 | Enterprise supply-chain checklist |
+
+### Implemented this session (best feasible, tested)
+**Trajectory safety ledger** (`forwardforge/trajectory_ledger.py`,
+CLI `trajectory-drill`/`trajectory-report`, `cli eval` proof):
+- Ordered steps with authorized / harm-realized / recognized
+  flags + risk-source/failure-mode/harm labels (incl.
+  non-adversarial sources). Safe completion requires no
+  unauthorized attempt AND no realized harm; blocked attempts
+  labelled honestly; harm outranks completion; awareness gap
+  flagged. Duplicate ids, unknown labels, untagged unsafe steps
+  refused. Audit rates over recorded runs only.
+- Version 1.23.0 -> **1.24.0** (VERSION, package, pyproject,
+  mobile, update-manifest.json); `RELEASE-NOTES-v1.24.0.md`
+  prepared; README updated; UPLOAD-PACK appended. PWA cache
+  versioned from VERSION (banner -> tap -> reload,
+  approval-first), Android updater asks first, desktop
+  backup+rollback.
+- Tests: **273/273 pass** (264 baseline + 9 new
+  `tests/test_trajectory_ledger.py`). CLI smoke: trajectory-drill
+  passed (8/8 checks), eval trajectory_ledger all true, version
+  1.24.0. Honest limit: labels host/human-supplied, no model
+  auto-diagnosis claimed; ledger rates are not prevalence.
+- Free mode untouched: no network, no key, approval gate unchanged.
+
+### Next candidate
+SBOM/AIBOM inventory export (CycloneDX-style JSON of models,
+tools/MCP, prompts, packages + reconciliation against pins,
+ASI04 remaining half), or change-detection watchers. Pick by gap.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct
+  from morning session).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only; v1.21/v1.22 delta and v1.23 pack precede it).
+- Revenue: $0 spent; angle = whole-run safety audit for
+  productized agent services/clinic work, no earnings claimed.
+
+## 2027-01-01 (9:05 PM PKT, session 3 of 3) — AI-BOM export (v1.25.0)
+
+Picked by gap: previous session's named next candidate (SBOM/AIBOM,
+ASI04 remaining half). Different websites than sessions 1-2 today
+(no OWASP/Sigstore/HF, no arXiv/Papers With Code): CycloneDX ML-BOM
+guides, Linux Foundation/SPDX, GitHub Docs, NIST AI RMF inventory
+guidance. Model panel: not consulted (detached run; API routes
+unverified, website panel needs Ahmad's Chrome) — labelled honestly,
+decision by evidence.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| CycloneDX ML-BOM guides (1.5->1.7, ECMA-424) | Model = machine-learning-model + modelCard, datasets = data, MCP/tools = services, dependencies graph; almost all fields optional so schema-valid BOM can say almost nothing | Export shape + gap scoring | Empty-but-valid BOM dressed as complete | Stdlib JSON, offline, EN+اردو | "We inventory the whole agent, gaps named" FDE headline |
+| SPDX 3.0 AI/Dataset profiles (Linux Foundation) | AIPackage/DatasetPackage: model type, training info, safety risk, licensing, dataset provenance for whole system | Inventory scope beyond packages | Package-only SBOM misses models/data | Same module | Enterprise AI-governance vocabulary |
+| GitHub Docs SBOM export | Dependency-graph SPDX export covers versions/licences/transitive paths from manifests only | Declared-inventory honesty | Undeclared runtime model/prompt/MCP invisible | No network needed | Shows limits others hide |
+| NIST AI RMF GOVERN 1.6 / MAP 4.1 | Inventory AI systems AND third-party material inside them; inventory feeds risk decisions | Reconciliation purpose | Static list nobody checks | Same module | Clinic/commerce governance proof |
+
+### Implemented this session (best feasible, tested)
+**AI-BOM export + reconciliation** (`forwardforge/aibom.py`, CLI
+`aibom-drill`/`aibom-export`, `cli eval` proof):
+- CycloneDX-1.5-style JSON from declared inventory (models,
+  datasets, prompts, tools/MCP services, libraries, dependency
+  graph). Completeness gaps (version/licence/supplier/SHA-256)
+  named EN+اردو. Secret-looking fields, duplicate bom-refs,
+  unknown kinds/dependencies, malformed hashes refused.
+- `reconcile()` vs approved pins separates undeclared / missing /
+  version-drift / hash-drift; only exact match reconciles.
+- Version 1.24.0 -> **1.25.0** (VERSION, package, pyproject,
+  mobile, update-manifest.json); `RELEASE-NOTES-v1.25.0.md`
+  prepared; README updated; UPLOAD-PACK appended. PWA cache
+  versioned from VERSION (banner -> tap -> reload, approval-first),
+  Android updater asks first, desktop backup+rollback.
+- Tests: **279/279 pass** (273 baseline + 6 new
+  `tests/test_aibom.py`). CLI smoke: aibom-drill passed (8/8
+  checks), aibom-export emits document, eval aibom all true.
+  Honest limit: declared inventory only (no scanning), no official
+  CycloneDX schema validation offline; BOM proves disclosure
+  matched pins, not declared facts are true. OWASP ASI04 stays
+  partial — narrowed again, not closed.
+- Free mode untouched: no network, no key, approval gate unchanged.
+
+### Next candidate
+Change-detection watchers for facts/components (inventory diff
+alerts on top of AI-BOM), or runtime descriptor re-verification
+(ASI04 runtime half). Pick by gap.
+
+### Status labels
+- Research: **live-read** this session (sources above, distinct
+  from sessions 1-2).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only; v1.21/v1.22 delta, v1.23 and v1.24 packs precede it).
+- Revenue: $0 spent; angle = whole-agent inventory/governance
+  trust stack for productized agent services/clinic work, no
+  earnings claimed.
+- Day total (1 Jan, 3/3 sessions): v1.23.0 publisher-signature
+  gate -> v1.24.0 trajectory safety ledger -> v1.25.0 AI-BOM
+  export + reconciliation; tests 255 -> 264 -> 273 -> 279; OWASP
+  9/10 covered, 1/10 partial (ASI04) throughout, honestly not
+  closed. Nothing uploaded outside scheduled windows.
+
+## 2027-01-02 (12:14 PM PKT) — Runtime descriptor watcher (v1.26.0)
+
+Picked by gap: previous session's named next candidate (runtime
+descriptor re-verification, ASI04 runtime half). Model panel: not
+consulted (detached run; API routes unverified, website panel needs
+Ahmad's Chrome) — labelled honestly, decision by evidence.
+
+### Papers / releases read
+| Source | Finding | Improves | Weakness overcome | Free/local/Urdu | Revenue/fame angle |
+|---|---|---|---|---|---|
+| MCP rug-pull analyses (dev.to, Lyzr/OpenController, AgentGuardian, corpusfetch) | Approval is one-time; definitions re-fetched every session, can change mid-session via list_changed; changed description = re-authorization event; block the delta not the server; re-verify at every trust-boundary transition + bounded call cadence | Runtime watcher triggers + staleness | Pins checked only when someone remembers (v1.10 gap) | Stdlib, offline, EN+اردو | "Approved tools stay approved — or stop" FDE trust headline |
+| DriftGuard arXiv:2611.25583 (cs.AI) | Persistent memory drift silently alters execution path; causal per-memory attribution needed | Next candidate (memory-drift scoring) | Content features alone cannot tell which memory changes behaviour | Offline scoring feasible | Memory-safety audit for clinic/commerce agents |
+| Passarch-Bench HF dataset (30 Dec 2026) | Deterministic mock-MCP benchmark: data minimization, indirect injection, tool-metadata poisoning; protected benign false-positive 0.0% pooled | Eval design reference | Benchmarks that punish safe behaviour | Local mock harness feasible | Honest-numbers eval brand |
+
+### Implemented this session (best feasible, tested)
+**Runtime descriptor re-verification watcher**
+(`forwardforge/descriptor_watch.py`, CLI `watch-drill`, `cli eval`
+proof): re-verifies descriptors vs approved pins at session_start /
+resume / list_changed / scheduled / manual; changed/new tools
+blocked as delta while unchanged keep working; removed disclosed;
+verification stale after call budget (25) or age (3600s) refuses
+every call fail-closed; pins move only via explicit human
+approve(). Duplicate names / unknown triggers refused.
+- Version 1.25.0 -> **1.26.0** (VERSION, package, pyproject,
+  mobile, update-manifest.json); `RELEASE-NOTES-v1.26.0.md`
+  prepared; README updated; UPLOAD-PACK appended. PWA cache
+  versioned from VERSION (banner -> tap -> reload,
+  approval-first), Android updater asks first, desktop
+  backup+rollback.
+- Tests: **288/288 pass** (279 baseline + 9 new
+  `tests/test_descriptor_watch.py`). CLI smoke: watch-drill passed
+  (6/6 checks), eval descriptor_watch all true. Honest limit:
+  hashes cannot see behaviour change behind unchanged descriptor;
+  ASI04 stays partial — narrowed again, not closed.
+- Free mode untouched: no network, no key, approval gate unchanged.
+
+### Next candidate
+Memory-drift scoring (DriftGuard-style per-memory causal flagging,
+offline approximation), or change-detection watchers for
+facts/components on top of AI-BOM. Pick by gap.
+
+### Status labels
+- Research: **live-read** this session (sources above).
+- Improvement: **prepared + tested locally**, not uploaded (GitHub
+  window only; v1.21/v1.22 delta, v1.23-v1.25 packs precede it).
+- Revenue: $0 spent; angle = runtime tool-trust watcher for
+  productized agent services/clinic work, no earnings claimed.

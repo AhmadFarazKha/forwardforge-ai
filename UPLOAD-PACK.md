@@ -114,3 +114,50 @@ Ship step: scheduled GitHub window (dedup vs AhmadFarazKha repos first), then Li
   tests, release notes v1.21/v1.22; 12 changed incl. README, VERSION,
   cli/evals, update-manifest 1.22.0 approval-required, auto_install false).
 - Clean delta folder: upload-2027-01-01/forwardforge-v1.22-delta/
+
+## v1.23.0 pack (1 Jan 2027 — prepared, NOT uploaded)
+- Publisher-signature gate (optional local cosign verify-blob,
+  exact identity/issuer/trusted root, wildcard refused, cosign
+  absent fail-closed, TOCTOU hash re-check, JSON ledger);
+  tests 264/264; OWASP 9/10 covered, 1/10 partial (ASI04 narrowed).
+  Release notes: RELEASE-NOTES-v1.23.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks
+  first, desktop backup+rollback; update-manifest.json 1.23.0,
+  approval required.
+- Ship step: next scheduled GitHub window only, after the
+  v1.21/v1.22 Window B delta; do not burst.
+
+## v1.24.0 pack (1 Jan 2027, session 2 — prepared, NOT uploaded)
+- Trajectory safety ledger (attempt vs harm vs awareness kept
+  separate, ATBench-style taxonomy incl. non-adversarial sources,
+  fail-closed bookkeeping, JSON ledger); tests 273/273;
+  OWASP 9/10 covered, 1/10 partial (ASI04).
+  Release notes: RELEASE-NOTES-v1.24.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks
+  first, desktop backup+rollback; update-manifest.json 1.24.0,
+  approval required, auto_install false.
+- Ship step: next scheduled GitHub window only, after the
+  v1.21/v1.22 delta and v1.23 pack; do not burst.
+
+## v1.25.0 pack (1 Jan 2027, session 3 — prepared, NOT uploaded)
+- AI-BOM export + reconciliation (CycloneDX-1.5-style inventory of
+  models/datasets/prompts/tools/libraries, completeness gaps named,
+  pin drift separated, secrets/duplicates refused); tests 279/279;
+  OWASP 9/10 covered, 1/10 partial (ASI04).
+  Release notes: RELEASE-NOTES-v1.25.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks
+  first, desktop backup+rollback; update-manifest.json 1.25.0,
+  approval required, auto_install false.
+- Ship step: next scheduled GitHub window only, after the
+  v1.21/v1.22 delta, v1.23 and v1.24 packs; do not burst.
+
+## v1.26.0 pack (2 Jan 2027 — prepared, NOT uploaded)
+- Runtime descriptor re-verification watcher (trust-boundary
+  re-verify, delta blocking, stale-verification fail-closed);
+  tests 288/288; OWASP 9/10 covered, 1/10 partial (ASI04).
+  Release notes: RELEASE-NOTES-v1.26.0.md.
+- Update pack: PWA banner (tap to reload), Android updater asks
+  first, desktop backup+rollback; update-manifest.json 1.26.0,
+  approval required, auto_install false.
+- Ship step: next scheduled GitHub window only, after the
+  v1.21/v1.22 delta and v1.23-v1.25 packs; do not burst.
