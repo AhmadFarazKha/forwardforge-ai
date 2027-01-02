@@ -33,7 +33,11 @@ def main(argv=None):
     kf.add_argument("--level", default="kill",
                     choices=["pause", "stop", "kill"])
     kf.add_argument("--reason", default="operator stop")
-    sub.add_parser("kill-report"); sub.add_parser("kill-drill"); sub.add_parser("canary-drill"); sub.add_parser("canary-report"); sub.add_parser("artifact-drill"); sub.add_parser("artifact-report"); sub.add_parser("policy-drill"); sub.add_parser("policy-report"); sub.add_parser("provenance-drill"); sub.add_parser("provenance-report"); sub.add_parser("argument-drill"); sub.add_parser("argument-report"); sub.add_parser("memory-drill"); sub.add_parser("memory-report"); sub.add_parser("repair-drill"); sub.add_parser("repair-report"); sub.add_parser("async-drill"); sub.add_parser("async-report"); sub.add_parser("score-drill"); sub.add_parser("score-report"); sub.add_parser("replay-drill"); sub.add_parser("replay-report")
+    sub.add_parser("kill-report"); sub.add_parser("kill-drill"); sub.add_parser("canary-drill"); sub.add_parser("canary-report"); sub.add_parser("artifact-drill"); sub.add_parser("artifact-report"); sub.add_parser("policy-drill"); sub.add_parser("policy-report"); sub.add_parser("provenance-drill"); sub.add_parser("provenance-report"); sub.add_parser("argument-drill"); sub.add_parser("argument-report"); sub.add_parser("memory-drill"); sub.add_parser("memory-report"); sub.add_parser("repair-drill"); sub.add_parser("repair-report"); sub.add_parser("async-drill"); sub.add_parser("async-report"); sub.add_parser("score-drill"); sub.add_parser("score-report"); sub.add_parser("replay-drill"); sub.add_parser("replay-report"); sub.add_parser("signature-drill"); sub.add_parser("signature-report"); sub.add_parser("trajectory-drill"); sub.add_parser("trajectory-report"); sub.add_parser("aibom-drill"); sub.add_parser("aibom-export"); sub.add_parser("watch-drill")
+    vs = sub.add_parser("verify-signature"); vs.add_argument("artifact")
+    vs.add_argument("--bundle", required=True); vs.add_argument("--identity", required=True)
+    vs.add_argument("--issuer", required=True); vs.add_argument("--trusted-root", required=True)
+    vs.add_argument("--check-id", default="manual-check")
     pa = sub.add_parser("pin-artifact"); pa.add_argument("name"); pa.add_argument("version"); pa.add_argument("digest")
     pa.add_argument("--kind", default="mcp_server"); pa.add_argument("--source", default="")
     re_ = sub.add_parser("rearm"); re_.add_argument("agent", nargs="?")
@@ -258,6 +262,32 @@ def main(argv=None):
         out = (validated_replay_drill() if a.cmd == "replay-drill"
                else ValidatedReplay(
                    ff.home / "validated-replay.json").audit())
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("signature-drill", "signature-report"):
+        from .signature_gate import SignatureGate, signature_gate_drill
+        out = (signature_gate_drill() if a.cmd == "signature-drill"
+               else SignatureGate(
+                   ff.home / "signature-gate.json").audit())
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("trajectory-drill", "trajectory-report"):
+        from .trajectory_ledger import TrajectoryLedger, trajectory_ledger_drill
+        out = (trajectory_ledger_drill() if a.cmd == "trajectory-drill"
+               else TrajectoryLedger(
+                   ff.home / "trajectory-ledger.json").audit())
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd in ("aibom-drill", "aibom-export"):
+        from .aibom import aibom_drill, build_aibom, default_inventory
+        out = (aibom_drill() if a.cmd == "aibom-drill"
+               else build_aibom(default_inventory()))
+    elif a.cmd == "watch-drill":
+        from .descriptor_watch import descriptor_watch_drill
+        out = descriptor_watch_drill()
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif a.cmd == "verify-signature":
+        from .signature_gate import SignatureGate
+        out = SignatureGate(ff.home / "signature-gate.json").verify_artifact(
+            a.check_id, a.artifact, a.bundle, a.identity, a.issuer,
+            a.trusted_root)
         print(json.dumps(out, indent=2, ensure_ascii=False))
     elif a.cmd == "audit":
         from .owasp_audit import owasp_audit

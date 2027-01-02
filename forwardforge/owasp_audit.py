@@ -193,9 +193,12 @@ _ROWS = [
     ("ASI04", "Agentic Supply Chain Vulnerabilities",
      "tool-definition hash-pinning + poisoning lint (v1.10.0) + behaviour "
      "canaries with quarantine (v1.13.0) + artifact exact-version/sha256 "
-     "pinning (v1.14.0); fake-skill autorun deny",
+     "pinning (v1.14.0) + optional cosign publisher-signature gate "
+     "(v1.23.0, exact identity/issuer/trusted root, fail-closed); "
+     "fake-skill autorun deny",
      "only canaried tools/inputs covered; canary-aware server could lie "
-     "elsewhere; publisher signature/provenance not verified; transitive "
+     "elsewhere; publisher signature verified only for Sigstore-bundled "
+     "artifacts when cosign is installed locally; transitive "
      "deps covered only where pinned digest covers them"),
     ("ASI05", "Unexpected Code Execution (RCE)", "download-execute/encoded-payload deny + sandbox safe_join", None),
     ("ASI06", "Memory and Context Poisoning", "corrections safety invariant + PII redaction (v1.7.0)", None),

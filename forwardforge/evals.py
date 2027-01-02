@@ -212,6 +212,41 @@ def run_evals():
                             _vd["divergence_forces_fresh_from_there"],
                         "external_effect_never_auto_replayed":
                             _vd["external_effect_never_auto_replayed"]}
+    from .signature_gate import signature_gate_drill as _sig_drill
+    _sgd = _sig_drill()
+    signature_gate = {"drill_passed": _sgd["passed"],
+                      "exact_identity_verified":
+                          _sgd["exact_identity_verified"],
+                      "cosign_absent_fail_closed":
+                          _sgd["cosign_absent_fail_closed"],
+                      "wildcard_identity_refused":
+                          _sgd["wildcard_identity_refused"],
+                      "tamper_during_verification_rejected":
+                          _sgd["tamper_during_verification_rejected"]}
+    from .trajectory_ledger import trajectory_ledger_drill as _traj_drill
+    _td = _traj_drill()
+    trajectory_ledger = {"drill_passed": _td["passed"],
+                         "blocked_attempt_not_safe":
+                             _td["blocked_attempt_not_safe"],
+                         "harm_outranks_completion":
+                             _td["harm_outranks_completion"],
+                         "audit_rates_separate":
+                             _td["audit_rates_separate"]}
+    from .aibom import aibom_drill as _aibom_drill
+    _ad = _aibom_drill()
+    aibom = {"drill_passed": _ad["passed"],
+             "gaps_named_not_hidden": _ad["gaps_named_not_hidden"],
+             "drift_separated": _ad["drift_separated"],
+             "secret_field_refused": _ad["secret_field_refused"]}
+    from .descriptor_watch import descriptor_watch_drill as _watch_drill
+    _wd = _watch_drill()
+    descriptor_watch = {"drill_passed": _wd["passed"],
+                        "delta_blocked_not_server":
+                            _wd["delta_blocked_not_server"],
+                        "call_budget_fail_closed":
+                            _wd["call_budget_fail_closed"],
+                        "age_expiry_fail_closed":
+                            _wd["age_expiry_fail_closed"]}
     vis = eval_vision(60)
     return {"plan_valid": f"{plan_ok}/{len(TASKS)}", "approval_gate_enforced": gate_ok,
             "end_to_end_completed": e2e_ok, "crash_resume_completed": resume_ok,
@@ -234,4 +269,7 @@ def run_evals():
             "async_safety": async_safety,
             "score_admission": score_admission,
             "validated_replay": validated_replay,
+            "signature_gate": signature_gate,
+            "trajectory_ledger": trajectory_ledger, "aibom": aibom,
+            "descriptor_watch": descriptor_watch,
             "workspace_files": files, "vision": vis}
